@@ -62,7 +62,12 @@ func _process(delta: float) -> void:
 		if not note.hit and not note.missed and (song_time - note.target_time) > MISS_WINDOW:
 			note.missed = true
 			note_judged.emit("miss", note.lane)
-		if song_time - (note.target_time + note.duration) > .35:
+		if note.hit and not note.missed and note.duration > 0 and song_time >= note.target_time + note.duration:
+			note_judged.emit("marvelous", note.lane)
+			active_notes.remove_at(i)
+			note.queue_free()
+			continue
+		if song_time - (note.target_time + note.duration) > 0.35:
 			active_notes.remove_at(i)
 			note.queue_free()
 	
@@ -71,6 +76,7 @@ func _process(delta: float) -> void:
 			lane_alpha[i] = .28
 		else:
 			lane_alpha[i] = maxf(lane_alpha[i] - delta * 2.5, 0)
+	
 	queue_redraw()
 
 func _spawn_note(data: Dictionary) -> void:
@@ -92,6 +98,26 @@ func _draw() -> void:
 		draw_line(Vector2(x, 0), Vector2(x, size.y), Color(1, 1, 1, 0.12), 2)
 	
 	draw_line(Vector2(0, receptor_y), Vector2(size.x, receptor_y), Color(1, 1, 1, 0.75), 3)
+	if Conductor.is_playing and Conductor.sec_per_beat > 0:
+		var song_time := Conductor.song_position + (GameState.visual_offset_ms / 1000)
+		var first_beat := int(floor(song_time / Conductor.sec_per_beat))
+		for b in range(first_beat, first_beat + 12):
+			var beat_time := b * Conductor.sec_per_beat
+			var by := receptor_y - ((beat_time - song_time) * scroll_speed)
+			if by >= 0 and by <= size.y:
+				var col := Color(1, 1, 1, 0.22) if b % 4 == 0 else Color(1, 1, 1, 0.07)
+				draw_line(Vector2(0, by), Vector2(size.x, by), col, 2 if b % 4 == 0 else 1)
+	
+	const KEYS := ["D", "F", "J", "K"]
+	var font := ThemeDB.fallback_font
+	for i in range(LANE_COUNT):
+		var pressed := Input.is_action_pressed("lane_" + str(i))
+		var y_off := 4 if pressed else 0
+		var pad_rect := Rect2(i * lane_width + 10, receptor_y + 18 + y_off, lane_width - 20, 56)
+		var pad_col := Color(0.96, 0.62, 0.04, 0.9) if pressed else Color(0.14, 0.14, 0.18, 0.95)
+		draw_rect(pad_rect, pad_col)
+		draw_rect(pad_rect, Color(1, 1, 1, 0.35), false, 2)
+		draw_string(font, pad_rect.position + Vector2(pad_rect.size.x * 0.5 - 9, 36), KEYS[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color.WHITE)
 	
 	for i in range(LANE_COUNT):
 		if lane_alpha[i] > 0:
@@ -144,10 +170,8 @@ func _try_release_lane(lane: int) -> void:
 		var note = active_notes[i]
 		if not is_instance_valid(note) or note.lane != lane:
 			continue
-		if note.hit and not note.missed and note.duration > 0.0:
-			if song_time < note.target_time + note.duration - MISS_WINDOW:
-				note.missed = true
-				note_judged.emit("miss", lane)
+		if note.hit and not note.missed and note.duration > 0.0 and song_time >= note.target_time + note.duration:
+			note_judged.emit("marvelous", note.lane)
 			active_notes.remove_at(i)
 			note.queue_free()
-			return
+			continue

@@ -1,5 +1,8 @@
 [gd_scene format=3 uid="uid://cglsi3j6hk333"]
 
+[ext_resource type="Script" path="res://scripts/results_screen.gd" id="1_results"]
+[ext_resource type="FontFile" path="res://assets/fonts/EBGaramond-Bold.ttf" id="2_bold"]
+
 [node name="ResultScreen" type="Control" unique_id=1144537597]
 layout_mode = 3
 anchors_preset = 15
@@ -7,40 +10,54 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("1_results")
 
-[node name="GradeLabel" type="Label" parent="."]
-layout_mode = 0
-offset_left = 760.0
-offset_top = 160.0
-offset_right = 1160.0
-offset_bottom = 260.0
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(600, 0)
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="GradeLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_bold")
+theme_override_font_sizes/font_size = 96
 text = "S"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="StatsLabel" type="Label" parent="."]
-layout_mode = 0
-offset_left = 760.0
-offset_top = 280.0
-offset_right = 1160.0
-offset_bottom = 440.0
+[node name="StatsLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
 text = "Score: 0
 Max Combo: 0
 Accuracy: 100%"
 horizontal_alignment = 1
 
-[node name="BtnAgain" type="Button" parent="."]
-layout_mode = 0
-offset_left = 760.0
-offset_top = 480.0
-offset_right = 950.0
-offset_bottom = 530.0
+[node name="HBoxContainer" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="BtnAgain" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/HBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
 text = "Play Again"
 
-[node name="BtnNew" type="Button" parent="."]
-layout_mode = 0
-offset_left = 970.0
-offset_top = 480.0
-offset_right = 1160.0
-offset_bottom = 530.0
+[node name="BtnNew" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/HBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
 text = "New Tune"

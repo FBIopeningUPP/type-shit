@@ -42,7 +42,7 @@ static func _generate_from_wav_16(wav: AudioStreamWAV, sensitivity: float, min_g
 static func _generate_beat_grid(length: float, sensitivity: float, min_gap_ms: float, bpm: float) -> Array:
 	var notes: Array = []
 	var sec_per_beat := 60 / bpm
-	var step := sec_per_beat * (0.5 if sensitivity > 65 else 1)
+	var step: float = sec_per_beat * (0.5 if sensitivity > 65.0 else 1.0)
 	step = maxf(step, min_gap_ms / 1000)
 	
 	var t: float = 1.0

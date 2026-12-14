@@ -2,31 +2,33 @@ extends Control
 
 signal change_screen(screen_name: String)
 
-@onready var dial: Control = $Dial
-@onready var card_upload: Button = $Cards/CardUpload
-@onready var file_dialog: FileDialog = $AudioFileDialog
-@onready var card_capture: Button = $Cards/CardCapture
-@onready var card_demo: Button = $Cards/CardDemo
-@onready var sensitivity_slider: HSlider = $SensitivitySlider
-@onready var sensitivity_label: Label = $SensitivityLabel
-@onready var min_gap_slider: HSlider = $MinGapSlider
-@onready var min_gap_label: Label = $MinGapLabel
-@onready var btn_start: Button = $BtnStart
-@onready var audio_offset_slider: HSlider = $AudioOffsetSlider
-@onready var audio_offset_label: Label = $AudioOffsetLabel
-@onready var visual_offset_slider: HSlider = $VisualOffsetSlider
-@onready var visual_offset_label: Label = $VisualOffsetLabel
+@onready var dial: Control = %Dial
+@onready var card_upload: Button = %CardUpload
+@onready var file_dialog: FileDialog = %AudioFileDialog
+@onready var card_capture: Button = %CardCapture
+@onready var card_demo: Button = %CardDemo
+@onready var sensitivity_slider: HSlider = %SensitivitySlider
+@onready var sensitivity_label: Label = %SensitivityLabel
+@onready var min_gap_slider: HSlider = %MinGapSlider
+@onready var min_gap_label: Label = %MinGapLabel
+@onready var btn_start: Button = %BtnStart
+@onready var audio_offset_slider: HSlider = %AudioOffsetSlider
+@onready var audio_offset_label: Label = %AudioOffsetLabel
+@onready var visual_offset_slider: HSlider = %VisualOffsetSlider
+@onready var visual_offset_label: Label = %VisualOffsetLabel
+@onready var best_score_label: Label = %BestScoreLabel
 
 func _ready() -> void:
-	card_upload.pressed.connect(func(): _select_station(93.7, "Upload a song"))
-	card_capture.pressed.connect(func(): _select_station(99.1, "Capture audio"))
+	card_upload.pressed.connect(func():
+		_select_station(93.7, "Upload a song")
+		file_dialog.popup_centered(Vector2i(800, 500))
+	)
+	card_capture.pressed.connect(func(): _select_station(99.1, "Capture Audio"))
 	card_demo.pressed.connect(func():
 		_select_station(105.5, "Demo Track")
-		if ResourceLoader.exists("res://assets/audio/demo_track.ogg"):
-			GameState.song_stream = load("res://assets/audio/demo_track.ogg")
-			GameState.song_title = "Demo Track"
+		GameState.song_stream = null
+		GameState.song_title = "Demo Track"
 	)
-	
 	sensitivity_slider.value_changed.connect(_on_sensitivity_changed)
 	min_gap_slider.value_changed.connect(_on_min_gap_changed)
 	_on_sensitivity_changed(sensitivity_slider.value)
@@ -37,7 +39,6 @@ func _ready() -> void:
 	dial.set_frequency(GameState.selected_freq, false)
 	
 	file_dialog.file_selected.connect(_on_audio_file_selected)
-	card_upload.pressed.connect(func(): file_dialog.popup_centered(Vector2i(800, 500)))
 	
 	audio_offset_slider.value = GameState.audio_offset_ms
 	visual_offset_slider.value = GameState.visual_offset_ms
@@ -55,7 +56,7 @@ func _select_station(freq: float, station_name: String) -> void:
 	dial.set_frequency(freq, true)
 	
 func _on_sensitivity_changed(val: float) -> void:
-	GameState.sensitivity = val
+	GameState.senstivity = val
 	sensitivity_label.text = "Sensitivity: %d%%" % int(val)
 
 func _on_min_gap_changed(val: float) -> void:
@@ -79,3 +80,15 @@ func _on_audio_file_selected(path: String) -> void:
 		GameState.song_stream = stream
 		GameState.song_title = path.get_file().get_basename()
 		card_upload.text = "93.7 - " + GameState.song_title
+
+func _refresh_best_score() -> void:
+	var best := GameState.get_best_score(GameState.song_title)
+	if best.is_empty():
+		best_score_label.text = "%s | NO RECORD YET" % GameState.song_title
+	else:
+		best_score_label.text = "%s | best: %s (%d, %.1f%%)" % [
+			GameState.song_title,
+			best.get("grade", "-"),
+			int(best.get("score", 0)),
+			float(best.get("accuracy", 0)),
+		]

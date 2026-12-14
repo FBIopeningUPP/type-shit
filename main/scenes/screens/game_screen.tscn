@@ -1,6 +1,8 @@
 [gd_scene format=3 uid="uid://najht3wmu2ke"]
 
 [ext_resource type="PackedScene" path="res://scenes/gameplay/highway.tscn" id="1_highway"]
+[ext_resource type="Script" path="res://scripts/game_screen.gd" id="2_game"]
+[ext_resource type="FontFile" path="res://assets/fonts/EBGaramond-Bold.ttf" id="3_bold"]
 
 [node name="GameScreen" type="Control" unique_id=1085134252]
 layout_mode = 3
@@ -9,31 +11,116 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("2_game")
 
-[node name="Highway" parent="." instance=ExtResource("1_highway")]
-layout_mode = 0
-offset_left = 720.0
-offset_top = 60.0
-offset_right = 1200.0
-offset_bottom = 1020.0
+[node name="MarginContainer" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 60
+theme_override_constants/margin_top = 40
+theme_override_constants/margin_right = 60
+theme_override_constants/margin_bottom = 40
 
-[node name="ScoreLabel" type="Label" parent="."]
-layout_mode = 0
-offset_left = 40.0
-offset_top = 40.0
-offset_right = 340.0
-offset_bottom = 80.0
-text = "Score: 0  |  Combo: 0"
+[node name="Columns" type="HBoxContainer" parent="MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 40
 
-[node name="SongProgress" type="ProgressBar" parent="."]
-layout_mode = 0
-offset_left = 720.0
-offset_top = 20.0
-offset_right = 1200.0
-offset_bottom = 44.0
+[node name="LeftPanel" type="PanelContainer" parent="MarginContainer/Columns"]
+custom_minimum_size = Vector2(440, 0)
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/Columns/LeftPanel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="StationFreqLabel" type="Label" parent="MarginContainer/Columns/LeftPanel/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_bold")
+theme_override_font_sizes/font_size = 48
+text = "FM 93.7"
+
+[node name="StationNameLabel" type="Label" parent="MarginContainer/Columns/LeftPanel/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Night Shift Pirate Signal"
+
+[node name="SongTitleLabel" type="Label" parent="MarginContainer/Columns/LeftPanel/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Demo Track"
+
+[node name="SongProgress" type="ProgressBar" parent="MarginContainer/Columns/LeftPanel/VBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
 show_percentage = false
 
+[node name="TimeLabel" type="Label" parent="MarginContainer/Columns/LeftPanel/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "0:00 / 0:00"
+
+[node name="CenterArea" type="Control" parent="MarginContainer/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Highway" parent="MarginContainer/Columns/CenterArea" instance=ExtResource("1_highway")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(480, 960)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -240.0
+offset_top = -480.0
+offset_right = 240.0
+offset_bottom = 480.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="JudgmentLabel" type="Label" parent="MarginContainer/Columns/CenterArea"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = 240.0
+offset_right = 200.0
+offset_bottom = 300.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = ExtResource("3_bold")
+theme_override_font_sizes/font_size = 40
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RightPanel" type="PanelContainer" parent="MarginContainer/Columns"]
+custom_minimum_size = Vector2(440, 0)
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="ScoreLabel" type="Label" parent="MarginContainer/Columns/RightPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_bold")
+theme_override_font_sizes/font_size = 36
+text = "SCORE: 0
+COMBO: 0
+ACC: 100.00%"
+
 [node name="PauseOverlay" type="PanelContainer" parent="."]
+unique_name_in_owner = true
 process_mode = 3
 visible = false
 layout_mode = 1
@@ -47,15 +134,26 @@ grow_vertical = 2
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
+theme_override_constants/separation = 16
+
+[node name="PausedTitle" type="Label" parent="PauseOverlay/VBoxContainer"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_bold")
+theme_override_font_sizes/font_size = 48
+text = "PAUSED"
+horizontal_alignment = 1
 
 [node name="BtnResume" type="Button" parent="PauseOverlay/VBoxContainer"]
+unique_name_in_owner = true
 layout_mode = 2
 text = "Resume"
 
 [node name="BtnRetry" type="Button" parent="PauseOverlay/VBoxContainer"]
+unique_name_in_owner = true
 layout_mode = 2
 text = "Retry"
 
 [node name="BtnQuit" type="Button" parent="PauseOverlay/VBoxContainer"]
+unique_name_in_owner = true
 layout_mode = 2
 text = "Quit"

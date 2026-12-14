@@ -18,11 +18,11 @@ const JUDGMENT_WEIGHT := {
 
 signal change_screen(screen_name: String)
 
-@onready var pause_overlay: Control = $PauseOverlay
-@onready var score_label: Label = $ScoreLabel
-@onready var highway: Control = $Highway
-@onready var song_progress: ProgressBar = $SongProgress
-@onready var judgment_label: Label = $JudgmentLabel
+@onready var pause_overlay: Control = %PauseOverlay
+@onready var score_label: Label = %ScoreLabel
+@onready var highway: Control = %Highway
+@onready var song_progress: ProgressBar = %SongProgress
+@onready var judgment_label: Label = %JudgmentLabel
 var _judgment_tween: Tween
 var combo: int = 0
 var total_notes_judged: int = 0
@@ -57,12 +57,12 @@ func _ready() -> void:
 	
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	pause_overlay.visible = false
-	$PauseOverlay/BtnResume.pressed.connect(_toggle_pause)
-	$PauseOverlay/BtnRetry.pressed.connect(func():
+	%BtnResume.pressed.connect(_toggle_pause)
+	%BtnRetry.pressed.connect(func():
 		get_tree().paused = false
 		change_screen.emit("game")
 	)
-	$PauseOverlay/BtnQuit.pressed.connect(func():
+	%BtnQuit.pressed.connect(func():
 		get_tree().paused = false
 		change_screen.emit("tune")	
 	)
@@ -116,16 +116,6 @@ func _update_hud() -> void:
 		combo,
 		GameState.accuracy,
 	]
-
-func _unhandled_key_input(event: InputEvent) -> void:
-	if event.is_action_pressed("pause"):
-		_toggle_pause()
-
-func _toggle_pause() -> void:
-	var paused := not get_tree().paused
-	get_tree().paused = paused
-	Condutor.player.stream_paused = paused
-	pause_overlay.visible = paused
 
 func _exit_tree() -> void:
 	Conductor.stop_song()

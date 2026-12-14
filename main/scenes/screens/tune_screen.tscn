@@ -1,6 +1,8 @@
 [gd_scene format=3 uid="uid://b46ifqm2qdwo5"]
 
 [ext_resource type="Script" uid="uid://b44rvb6t56jpd" path="res://scripts/dial.gd" id="1_p062e"]
+[ext_resource type="Script" uid="uid://bktweaejaidc1" path="res://scripts/tune_screen.gd" id="2_tune"]
+[ext_resource type="FontFile" uid="uid://br8c5r17e18vo" path="res://assets/fonts/EBGaramond-Bold.ttf" id="3_bold"]
 
 [node name="TuneScreen" type="Control" unique_id=60740665]
 layout_mode = 3
@@ -9,115 +11,134 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("2_tune")
 
-[node name="Dial" type="Control" parent="." unique_id=353558473]
-anchors_preset = 0
-offset_left = 40.0
-offset_top = 40.0
-offset_right = 240.0
-offset_bottom = 240.0
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=671809177]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 80
+theme_override_constants/margin_top = 60
+theme_override_constants/margin_right = 80
+theme_override_constants/margin_bottom = 60
+
+[node name="RootVBox" type="VBoxContainer" parent="MarginContainer" unique_id=141601881]
+layout_mode = 2
+theme_override_constants/separation = 32
+
+[node name="Header" type="HBoxContainer" parent="MarginContainer/RootVBox" unique_id=108266649]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="MarginContainer/RootVBox/Header" unique_id=1636119226]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("3_bold")
+theme_override_font_sizes/font_size = 64
+text = "type-shit"
+
+[node name="BestScoreLabel" type="Label" parent="MarginContainer/RootVBox/Header" unique_id=675008305]
+unique_name_in_owner = true
+layout_mode = 2
+text = "BEST: —"
+horizontal_alignment = 2
+
+[node name="Dial" type="Control" parent="MarginContainer/RootVBox" unique_id=353558473]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 110)
+layout_mode = 2
 script = ExtResource("1_p062e")
 
-[node name="Cards" type="VBoxContainer" parent="." unique_id=318830313]
-layout_mode = 0
-offset_left = 280.0
-offset_top = 40.0
-offset_right = 560.0
-offset_bottom = 200.0
-
-[node name="CardUpload" type="Button" parent="Cards" unique_id=1832687322]
+[node name="BodyHBox" type="HBoxContainer" parent="MarginContainer/RootVBox" unique_id=349061154]
 layout_mode = 2
-text = "93.7 - Upload a song"
+size_flags_vertical = 3
+theme_override_constants/separation = 40
 
-[node name="CardCapture" type="Button" parent="Cards" unique_id=469299923]
+[node name="Cards" type="VBoxContainer" parent="MarginContainer/RootVBox/BodyHBox" unique_id=1981073526]
 layout_mode = 2
-text = "99.1 - Capture audio"
+size_flags_horizontal = 3
+theme_override_constants/separation = 16
 
-[node name="CardDemo" type="Button" parent="Cards" unique_id=1187969182]
+[node name="CardUpload" type="Button" parent="MarginContainer/RootVBox/BodyHBox/Cards" unique_id=1726855372]
+unique_name_in_owner = true
 layout_mode = 2
-text = "105.5 - Demo Track"
+text = "93.7 FM — Upload a Song"
 
-[node name="SensitivityLabel" type="Label" parent="." unique_id=516628709]
-layout_mode = 0
-offset_left = 40.0
-offset_top = 270.0
-offset_right = 200.0
-offset_bottom = 296.0
-text = "Sensitivity: 62"
+[node name="CardCapture" type="Button" parent="MarginContainer/RootVBox/BodyHBox/Cards" unique_id=1216692290]
+unique_name_in_owner = true
+layout_mode = 2
+text = "99.1 FM — Capture Audio"
 
-[node name="SensitivitySlider" type="HSlider" parent="." unique_id=587117383]
-layout_mode = 0
-offset_left = 210.0
-offset_top = 274.0
-offset_right = 560.0
-offset_bottom = 290.0
+[node name="CardDemo" type="Button" parent="MarginContainer/RootVBox/BodyHBox/Cards" unique_id=753441175]
+unique_name_in_owner = true
+layout_mode = 2
+text = "105.5 FM — Demo Track"
+
+[node name="SetupPanel" type="PanelContainer" parent="MarginContainer/RootVBox/BodyHBox" unique_id=551699174]
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
+
+[node name="SetupVBox" type="VBoxContainer" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel" unique_id=7685648]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="SensitivityLabel" type="Label" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox" unique_id=97485012]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Sensitivity: 62%"
+
+[node name="SensitivitySlider" type="HSlider" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox" unique_id=1587144965]
+unique_name_in_owner = true
+layout_mode = 2
 value = 62.0
 
-[node name="MinGapLabel" type="Label" parent="." unique_id=1619468727]
-layout_mode = 0
-offset_left = 40.0
-offset_top = 314.0
-offset_right = 200.0
-offset_bottom = 340.0
-text = "Min Gap: 120 ms"
+[node name="MinGapLabel" type="Label" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox" unique_id=1704203970]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Minimum gap: 120 ms"
 
-[node name="MinGapSlider" type="HSlider" parent="." unique_id=1168305348]
-layout_mode = 0
-offset_left = 210.0
-offset_top = 318.0
-offset_right = 560.0
-offset_bottom = 334.0
+[node name="MinGapSlider" type="HSlider" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox" unique_id=1436633919]
+unique_name_in_owner = true
+layout_mode = 2
 min_value = 40.0
 max_value = 400.0
 value = 120.0
 
-[node name="BtnStart" type="Button" parent="." unique_id=740424282]
-layout_mode = 0
-offset_left = 40.0
-offset_top = 370.0
-offset_right = 240.0
-offset_bottom = 410.0
+[node name="AudioOffsetLabel" type="Label" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox" unique_id=878933038]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Audio Offset: 0 ms"
+
+[node name="AudioOffsetSlider" type="HSlider" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox" unique_id=1741267398]
+unique_name_in_owner = true
+layout_mode = 2
+min_value = -200.0
+max_value = 200.0
+step = 5.0
+
+[node name="VisualOffsetLabel" type="Label" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox" unique_id=1947575831]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Visual Offset: 0 ms"
+
+[node name="VisualOffsetSlider" type="HSlider" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox" unique_id=1838363736]
+unique_name_in_owner = true
+layout_mode = 2
+min_value = -200.0
+max_value = 200.0
+step = 5.0
+
+[node name="BtnStart" type="Button" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox" unique_id=813667225]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
 text = "Start Broadcast"
 
-[node name="AudioFileDialog" type="FileDialog" parent="."]
+[node name="AudioFileDialog" type="FileDialog" parent="." unique_id=1123022627]
+unique_name_in_owner = true
+title = "Open a File"
 file_mode = 0
 access = 2
 filters = PackedStringArray("*.mp3, *.ogg, *.wav ; Audio Files")
-
-[node name="AudioOffsetLabel" type="Label" parent="."]
-layout_mode = 0
-offset_left = 40.0
-offset_top = 424.0
-offset_right = 200.0
-offset_bottom = 450.0
-text = "Audio Offset: 0 ms"
-
-[node name="AudioOffsetSlider" type="HSlider" parent="."]
-layout_mode = 0
-offset_left = 210.0
-offset_top = 428.0
-offset_right = 560.0
-offset_bottom = 444.0
-min_value = -200.0
-max_value = 200.0
-step = 5.0
-value = 0.0
-
-[node name="VisualOffsetLabel" type="Label" parent="."]
-layout_mode = 0
-offset_left = 40.0
-offset_top = 468.0
-offset_right = 200.0
-offset_bottom = 494.0
-text = "Visual Offset: 0 ms"
-
-[node name="VisualOffsetSlider" type="HSlider" parent="."]
-layout_mode = 0
-offset_left = 210.0
-offset_top = 472.0
-offset_right = 560.0
-offset_bottom = 488.0
-min_value = -200.0
-max_value = 200.0
-step = 5.0
-value = 0.0
