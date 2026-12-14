@@ -12,6 +12,10 @@ signal change_screen(screen_name: String)
 @onready var min_gap_slider: HSlider = $MinGapSlider
 @onready var min_gap_label: Label = $MinGapLabel
 @onready var btn_start: Button = $BtnStart
+@onready var audio_offset_slider: HSlider = $AudioOffsetSlider
+@onready var audio_offset_label: Label = $AudioOffsetLabel
+@onready var visual_offset_slider: HSlider = $VisualOffsetSlider
+@onready var visual_offset_label: Label = $VisualOffsetLabel
 
 func _ready() -> void:
 	card_upload.pressed.connect(func(): _select_station(93.7, "Upload a song"))
@@ -34,7 +38,17 @@ func _ready() -> void:
 	
 	file_dialog.file_selected.connect(_on_audio_file_selected)
 	card_upload.pressed.connect(func(): file_dialog.popup_centered(Vector2i(800, 500)))
-
+	
+	audio_offset_slider.value = GameState.audio_offset_ms
+	visual_offset_slider.value = GameState.visual_offset_ms
+	audio_offset_slider.value_changed.connect(func(v: float):
+		GameState.audio_offset_ms = v
+		audio_offset_label.text = "Audio Offset: %d ms" % int(v)
+	)
+	visual_offset_slider.value_changed.connect(func(v: float):
+		GameState.visual_offset_ms = v
+		visual_offset_label.text = "Visual Offset: %d ms" % int(v)
+	)
 func _select_station(freq: float, station_name: String) -> void:
 	GameState.selected_freq = freq
 	GameState.selected_station_name = station_name

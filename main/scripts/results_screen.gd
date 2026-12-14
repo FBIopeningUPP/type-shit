@@ -10,6 +10,7 @@ signal change_screen(screen_name: String)
 func _ready() -> void:
 	var acc := GameState.accuracy
 	var grade := "D"
+	GameState.save_current_score(grade)
 	if acc >= 95: grade = "S"
 	elif acc >= 90: grade = "A"
 	elif acc >= 80: grade = "B"

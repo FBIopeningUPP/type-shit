@@ -18,6 +18,7 @@ const JUDGMENT_WEIGHT := {
 
 signal change_screen(screen_name: String)
 
+@onready var pause_overlay: Control = $PauseOverlay
 @onready var score_label: Label = $ScoreLabel
 @onready var highway: Control = $Highway
 @onready var song_progress: ProgressBar = $SongProgress
@@ -30,12 +31,8 @@ var weighted_sum: float = 0
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	GameState.reset_results()
-	if chart.is_empty():
-		return
-	highway.load_notes(chart.get("notes", []))
 	highway.note_judged.connect(_on_note_judged)
 	_update_hud()
-	Conductor.play_song(GameState.song_stream, bpm, offset_ms)
 	Conductor.song_finished.connect(_on_song_finished)
 	
 	var notes: Array = []
@@ -44,18 +41,31 @@ func _ready() -> void:
 	if GameState.song_stream != null:
 		notes = BeatmapGenerator.generate(
 			GameState.song_stream,
-			GameState.senstivity,
+			GameState.sensitivity,
 			GameState.min_gap_ms,
 			bpm
 		)
 	else:
-		var chart := ChartLoader.laod_chart("res://charts/demo_track.json")
+		var chart := ChartLoader.load_chart("res://charts/demo_track.json")
 		if chart.is_empty():
 			return
 		notes = chart.get("notes", [])
 		bpm = float(chart.get("bpm", 120))
 		offset_ms += float(chart.get("offset_ms", 0))
-	highway.load_notes(notes)		
+	highway.load_notes(notes)
+	Conductor.play_song(GameState.song_stream, bpm, offset_ms)
+	
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	pause_overlay.visible = false
+	$PauseOverlay/BtnResume.pressed.connect(_toggle_pause)
+	$PauseOverlay/BtnRetry.pressed.connect(func():
+		get_tree().paused = false
+		change_screen.emit("game")
+	)
+	$PauseOverlay/BtnQuit.pressed.connect(func():
+		get_tree().paused = false
+		change_screen.emit("tune")	
+	)
 
 func _process(_delta: float) -> void:
 	if Conductor.is_playing and GameState.song_stream:
@@ -65,16 +75,20 @@ func _process(_delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
-		var paused := not get_tree().paused
-		get_tree().paused = paused
-		if Conductor.player:
-			Conductor.player.stream_paused = paused
+		_toggle_pause()
+
+func _toggle_pause() -> void:
+	var paused := not get_tree().paused
+	get_tree().paused = paused
+	pause_overlay.visible = paused
+	if Conductor.player:
+		Conductor.player.stream_paused = paused
 
 func _on_song_finished() -> void:
 	change_screen.emit("results")
 
 func _on_note_judged(judgement: String, _lane: int) -> void:
-	GameState.judgements[judgement] += 1
+	GameState.judgments[judgement] += 1
 	total_notes_judged += 1
 	weighted_sum += JUDGMENT_WEIGHT[judgement]
 	if judgement == "miss":
@@ -102,6 +116,16 @@ func _update_hud() -> void:
 		combo,
 		GameState.accuracy,
 	]
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event.is_action_pressed("pause"):
+		_toggle_pause()
+
+func _toggle_pause() -> void:
+	var paused := not get_tree().paused
+	get_tree().paused = paused
+	Condutor.player.stream_paused = paused
+	pause_overlay.visible = paused
 
 func _exit_tree() -> void:
 	Conductor.stop_song()

@@ -32,3 +32,30 @@ offset_top = 20.0
 offset_right = 1200.0
 offset_bottom = 44.0
 show_percentage = false
+
+[node name="PauseOverlay" type="PanelContainer" parent="."]
+process_mode = 3
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PauseOverlay"]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="BtnResume" type="Button" parent="PauseOverlay/VBoxContainer"]
+layout_mode = 2
+text = "Resume"
+
+[node name="BtnRetry" type="Button" parent="PauseOverlay/VBoxContainer"]
+layout_mode = 2
+text = "Retry"
+
+[node name="BtnQuit" type="Button" parent="PauseOverlay/VBoxContainer"]
+layout_mode = 2
+text = "Quit"

@@ -88,7 +88,7 @@ func _spawn_note(data: Dictionary) -> void:
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.06, 0.06, 0.08, 0.92))
 	for i in range(1, LANE_COUNT):
-		var x := 1 * lane_width
+		var x := i * lane_width
 		draw_line(Vector2(x, 0), Vector2(x, size.y), Color(1, 1, 1, 0.12), 2)
 	
 	draw_line(Vector2(0, receptor_y), Vector2(size.x, receptor_y), Color(1, 1, 1, 0.75), 3)

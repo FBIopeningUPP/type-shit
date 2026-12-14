@@ -23,6 +23,35 @@ var judgements: Dictionary = {
 	"miss": 0,
 }
 
+const SAVE_PATH := "user://save.json"
+var high_scores: Dictionary = {}
+
+func _ready() -> void:
+	load_scores()
+
+func load_scores() -> void:
+	if not FileAccess.file_exists(SAVE_PATH):
+		return
+	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	if typeof(parsed) == TYPE_DICTIONARY:
+		high_scores = parsed
+
+func save_current_score(grade: String) -> void:
+	var prev: Dictionary = high_scores.get(song_title, {})
+	if score > int(prev.get("score", -1)):
+		high_scores[song_title] = {
+			"score": score,
+			"accuracy": accuracy,
+			"max_combo": max_combo,
+			"grade": grade,
+		}
+		var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+		file.store_string(JSON.stringify(high_scores, "\t"))
+
+func get_best_score(title: String) -> Dictionary:
+	return high_scores.get(title, {})
+
 func reset_results() -> void:
 	score = 0
 	max_combo = 0 

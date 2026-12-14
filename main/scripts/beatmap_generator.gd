@@ -18,16 +18,16 @@ static func _generate_from_wav_16(wav: AudioStreamWAV, sensitivity: float, min_g
 	var min_gap_sec := min_gap_ms / 1000
 	var threshold := lerpf(0.45, 0.08, sensitivity / 100)
 	
-	var last_note_time := -1
-	var last_name := 0
-	var prev_energy := 0
+	var last_note_time: float = -1.0
+	var last_lane: int = 0
+	var prev_energy: float = 0.0
 	
 	var frame := 0
 	while frame + window_frames < total_frames:
-		var energy := 0
+		var energy: float = 0.0
 		for i in range(0, window_frames, 4):
 			var idx := (frame + i) * bytes_per_frame
-			var sample := data.decode_s16(idx) / 32768
+			var sample := data.decode_s16(idx) / 32768.0
 			energy += absf(sample)
 		energy /= float(window_frames / 4)
 		var time := float(frame) / sample_rate
@@ -45,10 +45,10 @@ static func _generate_beat_grid(length: float, sensitivity: float, min_gap_ms: f
 	var step := sec_per_beat * (0.5 if sensitivity > 65 else 1)
 	step = maxf(step, min_gap_ms / 1000)
 	
-	var t := 1
+	var t: float = 1.0
 	var lane := 0
-	while t < length - .5:
-		lane = (lane + randi_range(1,3)) % 4
-		notes.append({"time": time, "lane": last_lane, "duration": 0})
+	while t < length - 0.5:
+		lane = (lane + randi_range(1, 3)) % 4
+		notes.append({"time": t, "lane": lane, "duration": 0.0})
 		t += step
 	return notes
