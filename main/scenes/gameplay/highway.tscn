@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://dkyrhb8ydxcr2"]
+
+[ext_resource type="Script" uid="uid://dcvce4h63e81u" path="res://scripts/highway.gd" id="1_a33al"]
+
+[node name="Highway" type="Control" unique_id=1934013310]
+clip_contents = true
+layout_mode = 3
+anchors_preset = 0
+offset_right = 480.0
+offset_bottom = 960.0
+script = ExtResource("1_a33al")
+
+[node name="NotesContainer" type="Control" parent="." unique_id=761833035]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2

@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://b84i42egybuex"]
+
+[ext_resource type="Script" uid="uid://dwxkbgux038p0" path="res://scripts/note.gd" id="1_yi1o8"]
+
+[node name="Note" type="Control" unique_id=148180913]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 100.0
+offset_bottom = 28.0
+script = ExtResource("1_yi1o8")
+
+[node name="HoldTail" type="ColorRect" parent="." unique_id=1055836688]
+visible = false
+layout_mode = 0
+offset_left = 30.0
+offset_top = -60.0
+offset_right = 70.0
+color = Color(1, 0.3019608, 0.3019608, 0.6)
+
+[node name="Body" type="ColorRect" parent="." unique_id=289925504]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(1, 0.3019608, 0.3019608, 1)

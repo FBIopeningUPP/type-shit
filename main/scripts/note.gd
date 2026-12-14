@@ -1,0 +1,33 @@
+extends Control
+
+var target_time: float = 0
+var lane: int = 0
+var duration: float = 0
+var hit: bool = false
+var missed: bool = false
+
+@onready var body: ColorRect = $Body
+@onready var hold_tail: ColorRect = $HoldTail
+
+func setup(p_time: float ,p_lane: int, p_duration: float, lane_width: float, scroll_speed: float) -> void:
+	target_time = p_time
+	lane = p_lane
+	duration = p_duration
+	hit = false
+	missed = false
+	
+	custom_minimum_size = Vector2(lane_width - 12, 28)
+	size = custom_minimum_size
+	position.x = lane * lane_width + 6
+	
+	if duration > 0:
+		var tail_height := duration * scroll_speed
+		hold_tail.visible = true
+		hold_tail.size = Vector2(size.x * .4, tail_height)
+		hold_tail.position = Vector2(size.x * .3, -tail_height)
+	else:
+		hold_tail.visible = false
+
+func update_position(song_time: float, receptor_y: float, scroll_speed: float) -> void:
+	var time_diff := target_time - song_time
+	position.y = receptor_y - (time_diff * scroll_speed) - (size.y * 0.5)

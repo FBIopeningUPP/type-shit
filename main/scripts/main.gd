@@ -1,0 +1,34 @@
+extends Control
+
+const SCREENS := {
+	"tune": preload("res://scenes/screens/tune_screen.tscn"),
+	"game": preload("res://scenes/screens/game_screen.tscn"),
+	"results": preload("res://scenes/screens/result_screen.tscn")
+}
+
+@onready var screen_container: Control = $ScreenContainer
+var current_screen: Control = null
+
+func _ready() -> void:
+	show_screen("tune")
+
+func show_screen(screen_name: String) -> void:
+	if not SCREENS.has(screen_name):
+		push_error("unknown screen: " + screen_name)
+		return
+	
+	if current_screen:
+		current_screen.queue_free()
+	
+	current_screen = SCREENS[screen_name].instantiate()
+	screen_container.add_child(current_screen)
+	
+	if current_screen.has_signal("change_screen"):
+		current_screen.change_screen.connect(show_screen)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		match event.keycode:
+			KEY_1: show_screen("tune")
+			KEY_2: show_screen("game")
+			KEY_3: show_screen("results")

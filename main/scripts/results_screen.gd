@@ -1,0 +1,35 @@
+extends Control
+
+signal change_screen(screen_name: String)
+
+@onready var stats_label: Label = $StatsLabel
+@onready var grade_label: Label = $GradeLabel
+@onready var btn_again: Button = $BtnAgain
+@onready var btn_new: Button = $BtnNew
+
+func _ready() -> void:
+	var acc := GameState.accuracy
+	var grade := "D"
+	if acc >= 95: grade = "S"
+	elif acc >= 90: grade = "A"
+	elif acc >= 80: grade = "B"
+	elif acc >= 70: grade = "C"
+	
+	grade_label.text = grade
+	var j := GameState.judgements
+	stats_label.text = (
+		"SCORE: %d\nMAX COMBO: %d\nACCURACY: %.2f%%\n\n"
+		+ "MARVELOUS: %d\nPERFECT: %d\nGREAT: %d\nGOOD: %d\nMISS: %d"
+	) % [
+		GameState.score,
+		GameState.max_combo,
+		acc,
+		j["marvelous"],
+		j["perfect"],
+		j["great"],
+		j["good"],
+		j["miss"],
+	]
+	
+	btn_again.pressed.connect(func(): change_screen.emit("game"))
+	btn_new.pressed.connect(func(): change_screen.emit("tune"))

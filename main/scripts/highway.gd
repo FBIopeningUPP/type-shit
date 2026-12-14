@@ -1,0 +1,153 @@
+extends Control
+
+signal note_judged(judgment: String, lane: int)
+
+const HIT_WINDOWS := {
+	"marvelous": 0.025,
+	"perfect": 0.050,
+	"great": 0.090,
+	"good": 0.135,
+}
+const MISS_WINDOW := 0.15
+
+const NOTE_SCENE := preload("res://scenes/gameplay/note.tscn")
+const LANE_COUNT := 4
+
+@export var scroll_speed: float = 650
+@export var receptor_y: float = 840
+@export var spawn_lead_time: float = 2
+
+@onready var notes_container: Control = $NotesContainer
+
+var lane_alpha: Array[float] = [0, 0, 0, 0]
+var lane_width: float = 120
+var chart_notes: Array = []
+var next_node_idx: int = 0
+var active_notes: Array = []
+
+func _ready() -> void:
+	lane_width = size.x / LANE_COUNT
+	queue_redraw()
+
+func load_notes(notes: Array) -> void:
+	clear_notes()
+	chart_notes = notes
+	next_node_idx = 0
+
+func clear_notes() -> void:
+	for n in active_notes:
+		if is_instance_valid(n):
+			n.queue_free()
+	active_notes.clear()
+
+func _process(delta: float) -> void:
+	if not Conductor.is_playing:
+		return
+	
+	var song_time := Conductor.song_position + (GameState.visual_offset_ms / 1000)
+	
+	while next_node_idx < chart_notes.size():
+		var data: Dictionary = chart_notes[next_node_idx]
+		if data["time"] - song_time > spawn_lead_time:
+			break
+		_spawn_note(data)
+		next_node_idx += 1
+	
+	for i in range(active_notes.size() - 1, -1, -1):
+		var note = active_notes[i]
+		if not is_instance_valid(note):
+			active_notes.remove_at(i)
+			continue
+		note.update_position(song_time, receptor_y, scroll_speed)
+		if not note.hit and not note.missed and (song_time - note.target_time) > MISS_WINDOW:
+			note.missed = true
+			note_judged.emit("miss", note.lane)
+		if song_time - (note.target_time + note.duration) > .35:
+			active_notes.remove_at(i)
+			note.queue_free()
+	
+	for i in range(LANE_COUNT):
+		if Input.is_action_pressed("lane_" + str(i)):
+			lane_alpha[i] = .28
+		else:
+			lane_alpha[i] = maxf(lane_alpha[i] - delta * 2.5, 0)
+	queue_redraw()
+
+func _spawn_note(data: Dictionary) -> void:
+	var note = NOTE_SCENE.instantiate()
+	notes_container.add_child(note)
+	note.setup(
+		float(data["time"]),
+		int(data["lane"]),
+		float(data.get("duration", 0)),
+		lane_width,
+		scroll_speed
+	)
+	active_notes.append(note)
+
+func _draw() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.06, 0.06, 0.08, 0.92))
+	for i in range(1, LANE_COUNT):
+		var x := 1 * lane_width
+		draw_line(Vector2(x, 0), Vector2(x, size.y), Color(1, 1, 1, 0.12), 2)
+	
+	draw_line(Vector2(0, receptor_y), Vector2(size.x, receptor_y), Color(1, 1, 1, 0.75), 3)
+	
+	for i in range(LANE_COUNT):
+		if lane_alpha[i] > 0:
+			var rect := Rect2(i * lane_width, 0, lane_width, size.y)
+			draw_rect(rect, Color(1, .35, .35, lane_alpha[i]))
+func _unhandled_input(event: InputEvent) -> void:
+	if not Conductor.is_playing:
+		return
+	for lane in range(LANE_COUNT):
+		if event.is_action_pressed("lane_" + str(lane)):
+			_try_hit_lane(lane)
+		elif event.is_action_released("lane_" + str(lane)):
+			_try_release_lane(lane)
+
+func _try_hit_lane(lane: int) -> void:
+	var song_time := Conductor.song_position
+	var best_note = null
+	var best_diff := INF
+	
+	for note in active_notes:
+		if not is_instance_valid(note) or note.hit or note.missed:
+			continue
+		if note.lane != lane:
+			continue
+		var diff := absf(note.target_time - song_time)
+		if diff <= HIT_WINDOWS["good"] and diff < best_diff:
+			best_diff = diff
+			best_note = note
+	
+	if best_note == null:
+		return
+	
+	best_note.hit = true
+	var judgment := "good"
+	if best_diff <= HIT_WINDOWS["marvelous"]:
+		judgment = "marvelous"
+	elif best_diff <= HIT_WINDOWS["perfect"]:
+		judgment = "perfect"
+	elif best_diff <= HIT_WINDOWS["great"]:
+		judgment = "great"
+	
+	note_judged.emit(judgment, lane)
+	if best_note.duration <= 0.0:
+		active_notes.erase(best_note)
+		best_note.queue_free()
+
+func _try_release_lane(lane: int) -> void:
+	var song_time := Conductor.song_position
+	for i in range(active_notes.size() - 1, -1, -1):
+		var note = active_notes[i]
+		if not is_instance_valid(note) or note.lane != lane:
+			continue
+		if note.hit and not note.missed and note.duration > 0.0:
+			if song_time < note.target_time + note.duration - MISS_WINDOW:
+				note.missed = true
+				note_judged.emit("miss", lane)
+			active_notes.remove_at(i)
+			note.queue_free()
+			return
