@@ -15,10 +15,18 @@ var lead_in_time: float = 2
 var _audio_started: bool = false
 
 @onready var player: AudioStreamPlayer = AudioStreamPlayer.new()
+@onready var sfx_player: AudioStreamPlayer = AudioStreamPlayer.new()
+var _hit_wav: AudioStreamWAV
+var _tune_wav: AudioStreamWAV
 
 func _ready() -> void:
 	add_child(player)
 	player.finished.connect(_on_player_finished)
+	player.bus = &"Music"
+	add_child(sfx_player)
+	sfx_player.bus = &"SFX"
+	_hit_wav = _make_click_wav(880, 0.035)
+	_tune_wav = _make_click_wav(320, 0.06, true)
 	
 func play_song(stream: AudioStream, song_bpm: float = 120, offset_ms: float = 0, p_lead_in: float = 2) -> void:
 	bpm = song_bpm
@@ -66,3 +74,27 @@ func _process(delta: float) -> void:
 func _on_player_finished() -> void:
 	is_playing = false
 	song_finished.emit()
+	
+func play_hit_sfx() -> void:
+	sfx_player.stream = _hit_wav
+	sfx_player.play()
+
+func play_tune_sfx() -> void:
+	sfx_player.stream = _tune_wav
+	sfx_player.play()
+
+func _make_click_wav(freq: float, duration_sec: float, noisy: bool = false) -> AudioStreamWAV:
+	var rate := 22050
+	var count := int(rate * duration_sec)
+	var bytes := PackedByteArray()
+	bytes.resize(count * 2)
+	for i in range(count):
+		var t := float(i) / rate
+		var env := 1 - (float(i) / count)
+		var sample := randf_range(-.4, .4) if noisy else sin(TAU * freq * t) * 0.45
+		bytes.encode_s16(i * 2, int(clampf(sample * env, -1, 1) * 32767))
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = rate
+	wav.data = bytes
+	return wav

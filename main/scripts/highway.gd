@@ -1,6 +1,6 @@
 extends Control
 
-signal note_judged(judgment: String, lane: int)
+signal note_judged(judgment: String, lane: int, offset_ms: float)
 
 const HIT_WINDOWS := {
 	"marvelous": 0.025,
@@ -26,6 +26,7 @@ var next_node_idx: int = 0
 var active_notes: Array = []
 
 func _ready() -> void:
+	scroll_speed = GameState.scroll_speed
 	lane_width = size.x / LANE_COUNT
 	queue_redraw()
 
@@ -61,9 +62,9 @@ func _process(delta: float) -> void:
 		note.update_position(song_time, receptor_y, scroll_speed)
 		if not note.hit and not note.missed and (song_time - note.target_time) > MISS_WINDOW:
 			note.missed = true
-			note_judged.emit("miss", note.lane)
+			note_judged.emit("miss", note.lane, 0.0)
 		if note.hit and not note.missed and note.duration > 0 and song_time >= note.target_time + note.duration:
-			note_judged.emit("marvelous", note.lane)
+			note_judged.emit("marvelous", note.lane, 0.0)
 			active_notes.remove_at(i)
 			note.queue_free()
 			continue
@@ -149,7 +150,7 @@ func _try_hit_lane(lane: int) -> void:
 	
 	if best_note == null:
 		return
-	
+	var signed_ms: float = (song_time - best_note.target_time) * 1000.0
 	best_note.hit = true
 	var judgment := "good"
 	if best_diff <= HIT_WINDOWS["marvelous"]:
@@ -159,7 +160,7 @@ func _try_hit_lane(lane: int) -> void:
 	elif best_diff <= HIT_WINDOWS["great"]:
 		judgment = "great"
 	
-	note_judged.emit(judgment, lane)
+	note_judged.emit(judgment, lane, signed_ms)
 	if best_note.duration <= 0.0:
 		active_notes.erase(best_note)
 		best_note.queue_free()
@@ -170,8 +171,13 @@ func _try_release_lane(lane: int) -> void:
 		var note = active_notes[i]
 		if not is_instance_valid(note) or note.lane != lane:
 			continue
-		if note.hit and not note.missed and note.duration > 0.0 and song_time >= note.target_time + note.duration:
-			note_judged.emit("marvelous", note.lane)
+		if note.hit and not note.missed and note.duration > 0.0:
+			if song_time < note.target_time + note.duration - MISS_WINDOW:
+				note.missed = true
+				note_judged.emit("miss", lane, 0.0)
+			else:
+				note_judged.emit("marvelous", lane, 0.0)
 			active_notes.remove_at(i)
 			note.queue_free()
+			return
 			continue
