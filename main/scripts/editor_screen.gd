@@ -31,6 +31,7 @@ var _undo_stack: Array = []
 var _redo_stack: Array = []
 var _pending_holds: Dictionary = {}
 var _bpm_taps: Array[int] = []
+
 func _ready() -> void:
 	add_child(player)
 	player.bus = &"Music"
@@ -46,6 +47,18 @@ func _ready() -> void:
 	%BtnBack.pressed.connect(func(): change_screen.emit("tune"))
 	timeline.draw.connect(_draw_timeline)
 	
+	%BtnSave.pressed.connect(_save_chart)
+	%BtnReload.pressed.connect(_reload_chart)
+	%BtnTestPlay.pressed.connect(_test_play)
+	%BtnTapBpm.pressed.connect(_on_tap_bpm)
+	%BtnSnapOnsets.pressed.connect(_snap_detected_onsets)
+	%BpmSpin.value_changed.connect(func(v: float): bpm = v)
+	%OffsetSlider.value_changed.connect(func(v: float):
+		offset_ms = v
+		%OffsetLabel.text = "Offset: %d ms" % int(v)	
+	)
+	%BtnOffsetMinus.pressed.connect(func(): %OffsetSlider.value -= 10)
+	%BtnOffsetPlus.pressed.connect(func(): %OffsetSlider.value += 10)
 
 func _process(delta: float) -> void:
 	if is_playing:
@@ -188,6 +201,9 @@ func _remove_nearest_note(target_lane: int = -1) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
+		if event.ctrl_pressed and event.keycode == KEY_S:
+			_save_chart()
+			return
 		if event.ctrl_pressed and event.keycode == KEY_Z:
 			_redo() if event.shift_pressed else _undo()
 			return
@@ -229,3 +245,61 @@ func _unhandled_input(event: InputEvent) -> void:
 			_pending_holds.erase(lane)
 			var dur := maxf(_snap_time(cursor_time) - start_t, _step_sec())
 			_insert_note(start_t, lane, dur)
+
+func _save_chart() -> String:
+	DirAccess.make_dir_recursive_absolute("user://charts")
+	song_id = %SongIdEdit.text.strip_edges() if not %SongIdEdit.text.strip_edges().is_empty() else song_id
+	title = %TitleEdit.text.strip_edges() if not %TitleEdit.text.strip_edges().is_empty() else title
+	artist = %ArtistEdit.text.strip_edges() if not %ArtistEdit.text.strip_edges().is_empty() else artist
+	var raw_notes: Array = []
+	for n in notes:
+		raw_notes.append({"t": int(round(n.time * 1000.0)), "lane": n.lane, "len": int(round(n.duration * 1000.0))})
+	var out := {
+		"version": 1, "song_id": song_id, "title": title, "artist": artist,
+		"audio": audio_path, "bpm": bpm, "offset_ms": offset_ms,
+		"difficulties": [{"name": "Normal", "level": 3, "notes": raw_notes}],
+	}
+	var path := "user://charts/%s.json" % song_id
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(out, "\t"))
+	song_label.text = "Saved: " + song_id
+	return path
+func _reload_chart() -> void:
+	var loaded := ChartLoader.load_chart(song_id)
+	if loaded.is_empty():
+		return
+	bpm = float(loaded.get("bpm", 120.0))
+	offset_ms = float(loaded.get("offset_ms", 0.0))
+	%BpmSpin.value = bpm
+	%OffsetSlider.value = offset_ms
+	var diffs: Array = loaded.get("difficulties", [])
+	if not diffs.is_empty():
+		notes = diffs[0].get("notes", []).duplicate()
+func _test_play() -> void:
+	var path := _save_chart()
+	GameState.song_stream = player.stream
+	GameState.song_title = title
+	GameState.song_bpm = bpm
+	GameState.selected_difficulty = "Normal"
+	GameState.test_chart_path = path
+	GameState.return_to_editor = true
+	player.stop()
+	change_screen.emit("game")
+func _on_tap_bpm() -> void:
+	var now := Time.get_ticks_msec()
+	if not _bpm_taps.is_empty() and (now - _bpm_taps[-1]) > 2000:
+		_bpm_taps.clear()
+	_bpm_taps.append(now)
+	if _bpm_taps.size() >= 8:
+		var total_ms := float(_bpm_taps[-1] - _bpm_taps[0])
+		var avg_beat_ms := total_ms / float(_bpm_taps.size() - 1)
+		bpm = snappedf(60000.0 / avg_beat_ms, 0.5)
+		%BpmSpin.value = bpm
+		_bpm_taps.clear()
+func _snap_detected_onsets() -> void:
+	if player.stream == null:
+		return
+	_push_undo()
+	var raw := BeatmapGenerator.generate(player.stream, GameState.sensitivity, GameState.min_gap_ms, bpm)
+	notes.clear()
+	for d in raw:
+		notes.append(NoteData.new(_snap_time(float(d["time"])), int(d["lane"]), float(d.get("duration", 0.0))))
