@@ -3,7 +3,8 @@ extends Control
 const SCREENS := {
 	"tune": preload("res://scenes/screens/tune_screen.tscn"),
 	"game": preload("res://scenes/screens/game_screen.tscn"),
-	"results": preload("res://scenes/screens/result_screen.tscn")
+	"results": preload("res://scenes/screens/result_screen.tscn"),
+	"editor": preload("res://scenes/editor/editor_screen.tscn")
 }
 
 @onready var screen_container: Control = $ScreenContainer
@@ -18,6 +19,7 @@ func show_screen(screen_name: String) -> void:
 		return
 	
 	if current_screen:
+		screen_container.remove_child(current_screen)
 		current_screen.queue_free()
 	
 	current_screen = SCREENS[screen_name].instantiate()
@@ -31,4 +33,5 @@ func _unhandled_input(event: InputEvent) -> void:
 		match event.keycode:
 			KEY_1: show_screen("tune")
 			KEY_2: show_screen("game")
+			KEY_F1: show_screen("editor")
 			KEY_3: show_screen("results")

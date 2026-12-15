@@ -66,11 +66,6 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "93.7 FM — Upload a Song"
 
-[node name="CardCapture" type="Button" parent="MarginContainer/RootVBox/BodyHBox/Cards" unique_id=1216692290]
-unique_name_in_owner = true
-layout_mode = 2
-text = "99.1 FM — Capture Audio"
-
 [node name="CardDemo" type="Button" parent="MarginContainer/RootVBox/BodyHBox/Cards" unique_id=753441175]
 unique_name_in_owner = true
 layout_mode = 2
@@ -144,6 +139,11 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 text = "Start Broadcast"
+
+[node name="BtnEditor" type="Button" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Chart Editor"
 
 [node name="AudioFileDialog" type="FileDialog" parent="." unique_id=1123022627]
 unique_name_in_owner = true

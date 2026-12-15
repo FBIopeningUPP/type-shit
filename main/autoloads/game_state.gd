@@ -10,7 +10,6 @@ var sensitivity: float = 62
 var min_gap_ms: float = 120
 
 var audio_offset_ms: float = 0
-var visual_offset_ms: float = 0
 
 var score: int = 0
 var max_combo: int = 0
@@ -31,6 +30,10 @@ var scroll_speed: float = 650
 
 var music_volume: float = 85
 var sfx_volume: float = 85
+var selected_difficulty: String = "Normal"
+
+var test_chart_path: String = ""
+var return_to_editor: bool = false
 
 func _ready() -> void:
 	load_scores()
@@ -72,7 +75,6 @@ func save_settings() -> void:
 	cfg.set_value("gameplay", "min_gap_ms", min_gap_ms)
 	cfg.set_value("gameplay", "scroll_speed", scroll_speed)
 	cfg.set_value("calibration", "audio_offset_ms", audio_offset_ms)
-	cfg.set_value("calibration", "visual_offset_ms", visual_offset_ms)
 	cfg.set_value("audio", "music_volume", music_volume)
 	cfg.set_value("audio", "sfx_volume", sfx_volume)
 	cfg.save(SETTINGS_PATH)
@@ -85,7 +87,6 @@ func load_settings() -> void:
 	min_gap_ms = float(cfg.get_value("gameplay", "min_gap_ms", min_gap_ms))
 	scroll_speed = float(cfg.get_value("gameplay", "scroll_speed", scroll_speed))
 	audio_offset_ms = float(cfg.get_value("calibration", "audio_offset_ms", audio_offset_ms))
-	visual_offset_ms = float(cfg.get_value("calibration", "visual_offset_ms", visual_offset_ms))
 	music_volume = float(cfg.get_value("audio", "music_volume", music_volume))
 	sfx_volume = float(cfg.get_value("audio", "sfx_volume", sfx_volume))
 	

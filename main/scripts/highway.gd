@@ -43,26 +43,32 @@ func clear_notes() -> void:
 	active_notes.clear()
 	_live_state = {"lane": 0, "dir": 1, "mode": 0, "count": 0}
 
+func _judge_time() -> float:
+	return Conductor.song_position
+
+func _draw_time() -> float:
+	return Conductor.song_position
+
 func _process(delta: float) -> void:
 	if not Conductor.is_playing:
 		return
 	
-	var song_time := Conductor.song_position + (GameState.visual_offset_ms / 1000)
+	var song_time := _draw_time()
 	
 	while next_node_idx < chart_notes.size():
-		var data: Dictionary = chart_notes[next_node_idx]
-		if data["time"] - song_time > spawn_lead_time:
+		var data: NoteData = chart_notes[next_node_idx]
+		if data.time - song_time > spawn_lead_time:
 			break
 		_spawn_note(data)
 		next_node_idx += 1
-	
+		
 	for i in range(active_notes.size() - 1, -1, -1):
 		var note = active_notes[i]
 		if not is_instance_valid(note):
 			active_notes.remove_at(i)
 			continue
 		note.update_position(song_time, receptor_y, scroll_speed)
-		if not note.hit and not note.missed and (song_time - note.target_time) > MISS_WINDOW:
+		if not note.hit and not note.missed and (_judge_time() - note.target_time) > MISS_WINDOW:
 			note.missed = true
 			note_judged.emit("miss", note.lane, 0.0)
 		if note.hit and not note.missed and note.duration > 0 and song_time >= note.target_time + note.duration:
@@ -82,23 +88,17 @@ func _process(delta: float) -> void:
 	
 	queue_redraw()
 
-func _spawn_note(data: Dictionary) -> void:
+func _spawn_note(data: NoteData) -> void:
 	var note = NOTE_SCENE.instantiate()
 	notes_container.add_child(note)
-	note.setup(
-		float(data["time"]),
-		int(data["lane"]),
-		float(data.get("duration", 0)),
-		lane_width,
-		scroll_speed
-	)
+	note.setup(data.time, data.lane, data.duration, lane_width, scroll_speed)
 	active_notes.append(note)
 
 func spawn_live_onset(target_time: float, is_heavy: bool) -> void:
-	var genearted: Array = []
+	var generated: Array = []
 	BeatmapGenerator._append_musical_notes(generated, target_time, is_heavy, _live_state)
-	for data in generated:
-		_spawn_note(data)
+	for d in generated:
+		_spawn_note(NoteData.new(float(d["time"]), int(d["lane"]), float(d.get("duration", 0))))
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.06, 0.06, 0.08, 0.92))
@@ -108,7 +108,7 @@ func _draw() -> void:
 	
 	draw_line(Vector2(0, receptor_y), Vector2(size.x, receptor_y), Color(1, 1, 1, 0.75), 3)
 	if Conductor.is_playing and Conductor.sec_per_beat > 0:
-		var song_time := Conductor.song_position + (GameState.visual_offset_ms / 1000)
+		var song_time := _draw_time()
 		var first_beat := int(floor(song_time / Conductor.sec_per_beat))
 		for b in range(first_beat, first_beat + 12):
 			var beat_time := b * Conductor.sec_per_beat
@@ -142,7 +142,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_try_release_lane(lane)
 
 func _try_hit_lane(lane: int) -> void:
-	var song_time := Conductor.song_position
+	var song_time := _judge_time()
 	var best_note = null
 	var best_diff := INF
 	
@@ -174,7 +174,7 @@ func _try_hit_lane(lane: int) -> void:
 		best_note.queue_free()
 
 func _try_release_lane(lane: int) -> void:
-	var song_time := Conductor.song_position
+	var song_time := _judge_time()
 	for i in range(active_notes.size() - 1, -1, -1):
 		var note = active_notes[i]
 		if not is_instance_valid(note) or note.lane != lane:

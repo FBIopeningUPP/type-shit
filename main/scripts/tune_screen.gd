@@ -5,7 +5,6 @@ signal change_screen(screen_name: String)
 @onready var dial: Control = %Dial
 @onready var card_upload: Button = %CardUpload
 @onready var file_dialog: FileDialog = %AudioFileDialog
-@onready var card_capture: Button = %CardCapture
 @onready var card_demo: Button = %CardDemo
 @onready var sensitivity_slider: HSlider = %SensitivitySlider
 @onready var sensitivity_label: Label = %SensitivityLabel
@@ -26,7 +25,6 @@ func _ready() -> void:
 		_select_station(93.7, "Upload a song")
 		file_dialog.popup_centered(Vector2i(800, 500))
 	)
-	card_capture.pressed.connect(func(): _select_station(99.1, "Capture Audio"))
 	card_demo.pressed.connect(func():
 		_select_station(105.5, "Demo Track")
 		GameState.song_stream = null
@@ -45,6 +43,7 @@ func _ready() -> void:
 		GameState.save_settings()
 		change_screen.emit("game")
 	)
+	%BtnEditor.pressed.connect(func(): change_screen.emit("editor"))
 	
 	dial.set_frequency(GameState.selected_freq, false)
 	
@@ -102,6 +101,7 @@ func _on_audio_file_selected(path: String) -> void:
 	if stream:
 		GameState.song_stream = stream
 		GameState.song_title = path.get_file().get_basename()
+		GameState.song_bpm = 120.0
 		card_upload.text = "93.7 - " + GameState.song_title
 		_refresh_best_score()
 		preview_player.stream = stream

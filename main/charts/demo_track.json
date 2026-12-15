@@ -1,15 +1,37 @@
 {
-	"title": "Night shift signals",
-	"artist": "fbi",
-	"bpm": 69,
-	"notes": [
-	{ "time": 1.0, "lane": 0, "duration": 0.0 },
-	{ "time": 1.5, "lane": 1, "duration": 0.0 },
-	{ "time": 2.0, "lane": 2, "duration": 0.0 },
-	{ "time": 2.5, "lane": 3, "duration": 0.0 },
-	{ "time": 3.0, "lane": 0, "duration": 0.5 },
-	{ "time": 4.0, "lane": 2, "duration": 0.0 },
-	{ "time": 4.25, "lane": 1, "duration": 0.0 },
-	{ "time": 4.5, "lane": 3, "duration": 0.0 }
-	]
+  "version": 1,
+  "song_id": "demo_track",
+  "title": "Night Shift Pirate Signal",
+  "artist": "type-shit",
+  "audio": "",
+  "bpm": 120.0,
+  "offset_ms": 0.0,
+  "difficulties": [
+	{
+	  "name": "Easy",
+	  "level": 1,
+	  "notes": [
+		{"t": 1000, "lane": 0, "len": 0},
+		{"t": 1500, "lane": 1, "len": 0},
+		{"t": 2000, "lane": 2, "len": 0},
+		{"t": 2500, "lane": 3, "len": 0},
+		{"t": 3000, "lane": 0, "len": 500},
+		{"t": 4000, "lane": 2, "len": 0}
+	  ]
+	},
+	{
+	  "name": "Normal",
+	  "level": 3,
+	  "notes": [
+		{"t": 1000, "lane": 0, "len": 0},
+		{"t": 1500, "lane": 1, "len": 0},
+		{"t": 2000, "lane": 2, "len": 0},
+		{"t": 2500, "lane": 3, "len": 0},
+		{"t": 3000, "lane": 0, "len": 500},
+		{"t": 4000, "lane": 2, "len": 0},
+		{"t": 4250, "lane": 1, "len": 0},
+		{"t": 4500, "lane": 3, "len": 0}
+	  ]
+	}
+  ]
 }

@@ -55,9 +55,23 @@ func _ready() -> void:
 		var chart := ChartLoader.load_chart("res://charts/demo_track.json")
 		if chart.is_empty():
 			return
-		notes = chart.get("notes", [])
+		var diffs: Array = chart.get("difficulties", [])
+		if diffs.is_empty():
+			return
+		var chosen: Dictionary = diffs[0]
+		for d in diffs:
+			if d["name"] == GameState.selected_difficulty:
+				chosen = d
+				break
+		notes = chosen.get("notes", [])
 		bpm = float(chart.get("bpm", 120))
 		offset_ms += float(chart.get("offset_ms", 0))
+	
+	highway.load_notes(notes)
+	if not notes.is_empty():
+		var last: NoteData = notes[-1]
+		chart_end_time = last.time + last.duration + 1.5
+	
 	highway.load_notes(notes)
 	if not notes.is_empty():
 		var last: Dictionary = notes[-1]
@@ -91,7 +105,7 @@ func _process(_delta: float) -> void:
 		_on_song_finished()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
+	if event.is_action_pressed("pause"):
 		_toggle_pause()
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
 		get_tree().paused = false

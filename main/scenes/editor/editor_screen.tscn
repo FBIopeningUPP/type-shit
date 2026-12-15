@@ -1,0 +1,171 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/editor_screen.gd" id="1_editor"]
+
+[node name="EditorScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_editor")
+
+[node name="MarginContainer" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 24
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Left" type="PanelContainer" parent="MarginContainer/HBoxContainer"]
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/HBoxContainer/Left"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="BtnLoadAudio" type="Button" parent="MarginContainer/HBoxContainer/Left/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Load Audio..."
+
+[node name="SongLabel" type="Label" parent="MarginContainer/HBoxContainer/Left/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "No audio loaded"
+
+[node name="PlayBtn" type="Button" parent="MarginContainer/HBoxContainer/Left/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Play / Pause (Space)"
+
+[node name="TimeLabel" type="Label" parent="MarginContainer/HBoxContainer/Left/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "0:00.00"
+
+[node name="SnapOption" type="OptionButton" parent="MarginContainer/HBoxContainer/Left/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="TitleEdit" type="LineEdit" parent="MarginContainer/HBoxContainer/Left/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "Title"
+
+[node name="ArtistEdit" type="LineEdit" parent="MarginContainer/HBoxContainer/Left/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "Artist"
+
+[node name="SongIdEdit" type="LineEdit" parent="MarginContainer/HBoxContainer/Left/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "Song ID"
+
+[node name="BpmRow" type="HBoxContainer" parent="MarginContainer/HBoxContainer/Left/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="BpmSpin" type="SpinBox" parent="MarginContainer/HBoxContainer/Left/VBoxContainer/BpmRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 40.0
+max_value = 300.0
+step = 0.5
+value = 120.0
+
+[node name="BtnTapBpm" type="Button" parent="MarginContainer/HBoxContainer/Left/VBoxContainer/BpmRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Tap BPM (8)"
+
+[node name="OffsetLabel" type="Label" parent="MarginContainer/HBoxContainer/Left/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Offset: 0 ms"
+
+[node name="OffsetSlider" type="HSlider" parent="MarginContainer/HBoxContainer/Left/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+min_value = -500.0
+max_value = 500.0
+step = 5.0
+
+[node name="OffsetRow" type="HBoxContainer" parent="MarginContainer/HBoxContainer/Left/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="BtnOffsetMinus" type="Button" parent="MarginContainer/HBoxContainer/Left/VBoxContainer/OffsetRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "-10 ms"
+
+[node name="BtnOffsetPlus" type="Button" parent="MarginContainer/HBoxContainer/Left/VBoxContainer/OffsetRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "+10 ms"
+
+[node name="BtnSnapOnsets" type="Button" parent="MarginContainer/HBoxContainer/Left/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Snap Onsets to Grid"
+
+[node name="BtnReload" type="Button" parent="MarginContainer/HBoxContainer/Left/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Reload"
+
+[node name="BtnSave" type="Button" parent="MarginContainer/HBoxContainer/Left/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Save Chart (Ctrl+S)"
+
+[node name="BtnTestPlay" type="Button" parent="MarginContainer/HBoxContainer/Left/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Test Play"
+
+[node name="BtnBack" type="Button" parent="MarginContainer/HBoxContainer/Left/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Back to Tune"
+
+[node name="Center" type="Control" parent="MarginContainer/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Timeline" type="Control" parent="MarginContainer/HBoxContainer/Center"]
+unique_name_in_owner = true
+clip_contents = true
+custom_minimum_size = Vector2(480, 0)
+layout_mode = 1
+anchors_preset = 13
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -240.0
+offset_right = 240.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_vertical = 3
+
+[node name="AudioPicker" type="FileDialog" parent="."]
+unique_name_in_owner = true
+file_mode = 0
+access = 2
+filters = PackedStringArray("*.mp3, *.ogg, *.wav ; Audio Files")
