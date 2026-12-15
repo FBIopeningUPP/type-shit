@@ -28,9 +28,14 @@ const SETTINGS_PATH := "user://settings.cfg"
 
 var high_scores: Dictionary = {}
 var scroll_speed: float = 650
+
+var music_volume: float = 85
+var sfx_volume: float = 85
+
 func _ready() -> void:
 	load_scores()
 	load_settings()
+	apply_audio_volume()
 func load_scores() -> void:
 	if not FileAccess.file_exists(SAVE_PATH):
 		return
@@ -68,6 +73,8 @@ func save_settings() -> void:
 	cfg.set_value("gameplay", "scroll_speed", scroll_speed)
 	cfg.set_value("calibration", "audio_offset_ms", audio_offset_ms)
 	cfg.set_value("calibration", "visual_offset_ms", visual_offset_ms)
+	cfg.set_value("audio", "music_volume", music_volume)
+	cfg.set_value("audio", "sfx_volume", sfx_volume)
 	cfg.save(SETTINGS_PATH)
 
 func load_settings() -> void:
@@ -79,3 +86,16 @@ func load_settings() -> void:
 	scroll_speed = float(cfg.get_value("gameplay", "scroll_speed", scroll_speed))
 	audio_offset_ms = float(cfg.get_value("calibration", "audio_offset_ms", audio_offset_ms))
 	visual_offset_ms = float(cfg.get_value("calibration", "visual_offset_ms", visual_offset_ms))
+	music_volume = float(cfg.get_value("audio", "music_volume", music_volume))
+	sfx_volume = float(cfg.get_value("audio", "sfx_volume", sfx_volume))
+	
+func apply_audio_volume() -> void:
+	_set_bus_pct(&"Music", music_volume)
+	_set_bus_pct(&"SFX", sfx_volume)
+
+func _set_bus_pct(bus_name: StringName, pct: float) -> void:
+	var idx := AudioServer.get_bus_index(bus_name)
+	if idx == -1:
+		return
+	AudioServer.set_bus_mute(idx, pct <= 0)
+	AudioServer.set_bus_volume_db(idx, linear_to_db(maxf(pct / 100, 0.001)))

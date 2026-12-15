@@ -106,34 +106,38 @@ min_value = 40.0
 max_value = 400.0
 value = 120.0
 
-[node name="AudioOffsetLabel" type="Label" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox" unique_id=878933038]
+[node name="ScrollSpeedLabel" type="Label" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Audio Offset: 0 ms"
+text = "Scroll Speed: 650"
 
-[node name="AudioOffsetSlider" type="HSlider" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox" unique_id=1741267398]
+[node name="ScrollSpeedSlider" type="HSlider" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox"]
 unique_name_in_owner = true
 layout_mode = 2
-min_value = -200.0
-max_value = 200.0
-step = 5.0
+min_value = 450.0
+max_value = 1200.0
+step = 25.0
+value = 650.0
 
-[node name="BtnCalibrate" type="Button" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox"]
+[node name="MusicVolLabel" type="Label" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Tap to Calibrate (4 beats)"
+text = "Music Volume: 100%"
 
-[node name="VisualOffsetLabel" type="Label" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox" unique_id=1947575831]
+[node name="MusicVolSlider" type="HSlider" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Visual Offset: 0 ms"
+value = 100.0
 
-[node name="VisualOffsetSlider" type="HSlider" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox" unique_id=1838363736]
+[node name="SfxVolLabel" type="Label" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox"]
 unique_name_in_owner = true
 layout_mode = 2
-min_value = -200.0
-max_value = 200.0
-step = 5.0
+text = "SFX Volume: 100%"
+
+[node name="SfxVolSlider" type="HSlider" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+value = 100.0
 
 [node name="BtnStart" type="Button" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox" unique_id=813667225]
 unique_name_in_owner = true
@@ -147,3 +151,7 @@ title = "Open a File"
 file_mode = 0
 access = 2
 filters = PackedStringArray("*.mp3, *.ogg, *.wav ; Audio Files")
+
+[node name="PreviewPlayer" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+bus = &"Music"

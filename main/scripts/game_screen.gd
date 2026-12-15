@@ -42,12 +42,15 @@ func _ready() -> void:
 	var bpm := GameState.song_bpm
 	var offset_ms := GameState.audio_offset_ms
 	if GameState.song_stream != null:
-		notes = BeatmapGenerator.generate(
-			GameState.song_stream,
-			GameState.sensitivity,
-			GameState.min_gap_ms,
-			bpm
-		)
+		if GameState.song_stream is AudioStreamWAV:
+			notes = BeatmapGenerator.generate(
+				GameState.song_stream,
+				GameState.sensitivity,
+				GameState.min_gap_ms,
+				bpm
+			)
+		else:
+			Conductor.live_onset.connect(highway.spawn_live_onset)
 	else:
 		var chart := ChartLoader.load_chart("res://charts/demo_track.json")
 		if chart.is_empty():
@@ -104,6 +107,7 @@ func _toggle_pause() -> void:
 	pause_overlay.visible = paused
 	if Conductor.player:
 		Conductor.player.stream_paused = paused
+		Conductor.lookahead_player.stream_paused = paused
 
 func _on_song_finished() -> void:
 	change_screen.emit("results")

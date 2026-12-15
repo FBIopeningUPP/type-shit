@@ -24,6 +24,7 @@ var lane_width: float = 120
 var chart_notes: Array = []
 var next_node_idx: int = 0
 var active_notes: Array = []
+var _live_state := {"lane": 0, "dir": 1, "mode": 0, "count": 0}
 
 func _ready() -> void:
 	scroll_speed = GameState.scroll_speed
@@ -40,6 +41,7 @@ func clear_notes() -> void:
 		if is_instance_valid(n):
 			n.queue_free()
 	active_notes.clear()
+	_live_state = {"lane": 0, "dir": 1, "mode": 0, "count": 0}
 
 func _process(delta: float) -> void:
 	if not Conductor.is_playing:
@@ -91,6 +93,12 @@ func _spawn_note(data: Dictionary) -> void:
 		scroll_speed
 	)
 	active_notes.append(note)
+
+func spawn_live_onset(target_time: float, is_heavy: bool) -> void:
+	var genearted: Array = []
+	BeatmapGenerator._append_musical_notes(generated, target_time, is_heavy, _live_state)
+	for data in generated:
+		_spawn_note(data)
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.06, 0.06, 0.08, 0.92))

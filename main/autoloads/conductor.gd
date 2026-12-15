@@ -19,12 +19,24 @@ var _audio_started: bool = false
 var _hit_wav: AudioStreamWAV
 var _tune_wav: AudioStreamWAV
 
+signal live_onset(target_time: float, is_heavy: bool)
+
+@onready var lookahead_player: AudioStreamPlayer = AudioStreamPlayer.new()
+var _spectrum: AudioEffectSpectrumAnalyzerInstance
+var _spec_history: Array[float] = []
+var _last_live_onset: float = -1
+
 func _ready() -> void:
 	add_child(player)
 	player.finished.connect(_on_player_finished)
 	player.bus = &"Music"
 	add_child(sfx_player)
 	sfx_player.bus = &"SFX"
+	add_child(lookahead_player)
+	lookahead_player.bus = &"Analysis"
+	var bus_idx := AudioServer.get_bus_index(&"Analysis")
+	if bus_idx != -1:
+		_spectrum = AudioServer.get_bus_effect_instance(bus_idx, 0) as AudioEffectSpectrumAnalyzerInstance
 	_hit_wav = _make_click_wav(880, 0.035)
 	_tune_wav = _make_click_wav(320, 0.06, true)
 	
@@ -37,12 +49,18 @@ func play_song(stream: AudioStream, song_bpm: float = 120, offset_ms: float = 0,
 	song_position = -lead_in_time
 	song_position_in_beats = song_position / sec_per_beat
 	player.stream = stream
+	_spec_history.clear()
+	_last_live_onset = -1
+	lookahead_player.stream = stream
+	if stream != null:
+		lookahead_player.play()
 	_audio_started = false
 	is_playing = true
 
 func stop_song() -> void:
 	player.stop()
 	is_playing = false
+	lookahead_player.stop()
 
 func _process(delta: float) -> void:
 	if not is_playing:
@@ -65,6 +83,25 @@ func _process(delta: float) -> void:
 			song_position = maxf(time, 0)
 		else:
 			song_position += delta
+	if _spectrum and lookahead_player.playing:
+		var bass := _spectrum.get_magnitude_for_frequency_range(40, 180).length()
+		var mid := _spectrum.get_magnitude_for_frequency_range(180, 2000).length()
+		var energy := bass * 1.4 + mid
+		var avg := 0.001
+		if not _spec_history.is_empty():
+			var s := 0
+			for h in _spec_history:
+				s += h
+			avg = maxf(s / _spec_history.size(), 0.002)
+		var target_t := song_position + lead_in_time
+		var thresh := lerpf(2.2, 1.25, GameState.sensitivity / 100)
+		var min_gap := GameState.min_gap_ms / 1000
+		if energy > avg * thresh and (target_t - _last_live_onset) >= min_gap:
+			live_onset.emit(target_t, bass > avg * (thresh * 1.1))
+			_last_live_onset = target_t
+		_spec_history.append(energy)
+		if _spec_history.size() > 24:
+			_spec_history.pop_front()
 	song_position_in_beats = song_position / sec_per_beat
 	var current_beat := int(floor(song_position_in_beats))
 	if current_beat > last_reported_beat:
