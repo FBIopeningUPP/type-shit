@@ -35,24 +35,17 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	GameState.reset_results()
 	highway.note_judged.connect(_on_note_judged)
+	highway.hold_tick.connect(func(): GameState.score += 50; _update_hud())
+	highway.hold_broken.connect(_on_hold_broken)
 	_update_hud()
 	Conductor.song_finished.connect(_on_song_finished)
 	
 	var notes: Array = []
 	var bpm := GameState.song_bpm
 	var offset_ms := GameState.audio_offset_ms
-	if GameState.song_stream != null:
-		if GameState.song_stream is AudioStreamWAV:
-			notes = BeatmapGenerator.generate(
-				GameState.song_stream,
-				GameState.sensitivity,
-				GameState.min_gap_ms,
-				bpm
-			)
-		else:
-			Conductor.live_onset.connect(highway.spawn_live_onset)
-	else:
-		var chart := ChartLoader.load_chart("res://charts/demo_track.json")
+	if GameState.test_chart_path != "" or GameState.song_stream == null:
+		var chart_path := GameState.test_chart_path if GameState.test_chart_path != "" else "res://charts/demo_track.json"
+		var chart := ChartLoader.load_chart(chart_path)
 		if chart.is_empty():
 			return
 		var diffs: Array = chart.get("difficulties", [])
@@ -66,16 +59,21 @@ func _ready() -> void:
 		notes = chosen.get("notes", [])
 		bpm = float(chart.get("bpm", 120))
 		offset_ms += float(chart.get("offset_ms", 0))
+	elif GameState.song_stream != null:
+		if GameState.song_stream is AudioStreamWAV:
+			notes = BeatmapGenerator.generate(
+				GameState.song_stream,
+				GameState.sensitivity,
+				GameState.min_gap_ms,
+				bpm
+			)
+		else:
+			Conductor.live_onset.connect(highway.spawn_live_onset)
 	
 	highway.load_notes(notes)
 	if not notes.is_empty():
 		var last: NoteData = notes[-1]
 		chart_end_time = last.time + last.duration + 1.5
-	
-	highway.load_notes(notes)
-	if not notes.is_empty():
-		var last: Dictionary = notes[-1]
-		chart_end_time = float(last["time"]) + float(last.get("duration", 0)) + 1.5
 	Conductor.play_song(GameState.song_stream, bpm, offset_ms)
 	
 	%StationFreqLabel.text = "FM %.1f" % GameState.selected_freq
@@ -91,7 +89,12 @@ func _ready() -> void:
 	)
 	%BtnQuit.pressed.connect(func():
 		get_tree().paused = false
-		change_screen.emit("tune")	
+		if GameState.return_to_editor:
+			GameState.return_to_editor = false
+			GameState.test_chart_path = ""
+			change_screen.emit("editor")
+		else:
+			change_screen.emit("tune")
 	)
 
 func _process(_delta: float) -> void:
@@ -124,29 +127,37 @@ func _toggle_pause() -> void:
 		Conductor.lookahead_player.stream_paused = paused
 
 func _on_song_finished() -> void:
-	change_screen.emit("results")
+	if GameState.return_to_editor:
+		GameState.return_to_editor = false
+		GameState.test_chart_path = ""
+		change_screen.emit("editor")
+	else:
+		change_screen.emit("results")
 
-func _on_note_judged(judgement: String, _lane: int, offset_ms: float = 0) -> void:
+func _on_note_judged(judgement: String, lane: int, offset_ms: float = 0) -> void:
 	GameState.judgments[judgement] += 1
 	total_notes_judged += 1
 	weighted_sum += JUDGMENT_WEIGHT[judgement]
+	var is_hard := GameState.selected_difficulty == "Hard"
 	if judgement == "miss":
 		combo = 0
-		signal_strength = maxf(signal_strength - 12, 0)
+		signal_strength = maxf(signal_strength - 10, 0)
 	else:
 		combo += 1
 		GameState.max_combo = max(GameState.max_combo, combo)
-		signal_strength = minf(signal_strength + 3, 100)
-		Conductor.play_hit_sfx()
+		signal_strength = minf(signal_strength + 2, 100)
+		Conductor.play_hit_sfx(lane)
 	signal_bar.value = signal_strength
-	if signal_strength <= 0:
+	if is_hard and signal_strength <= 0:
+		GameState.failed = true
 		_on_song_finished()
+		return
 	var multiplier: float = 1.0 + min(combo / 10, 4) * 0.25
 	GameState.score += int(JUDGMENT_POINTS[judgement] * multiplier)
 	GameState.accuracy = (weighted_sum / total_notes_judged) * 100
 	var timing_tag := ""
-	if judgement != "miss" and absf(offset_ms) >= 5:
-		timing_tag = "\nFAST (%dms)" % int(offset_ms) if offset_ms < 0 else "\nSLOW (+%dms)" % int(offset_ms)
+	if judgement in ["great", "good"] and absf(offset_ms) >= 5:
+		timing_tag = "\nEARLY (%dms)" % int(offset_ms) if offset_ms < 0 else "\nLATE (+%dms)" % int(offset_ms)
 	judgment_label.text = judgement.to_upper() + timing_tag
 	judgment_label.modulate.a = 1.0
 	judgment_label.scale = Vector2(1.2, 1.2)
@@ -156,6 +167,18 @@ func _on_note_judged(judgement: String, _lane: int, offset_ms: float = 0) -> voi
 	_judgment_tween.tween_property(judgment_label, "scale", Vector2.ONE, 0.12)
 	_judgment_tween.tween_property(judgment_label, "modulate:a", 0.0, 0.35).set_delay(0.15)
 	_update_hud()
+
+func _on_hold_broken(_lane: int) -> void:
+	combo = 0
+	GameState.judgments["miss"] += 1
+	total_notes_judged += 1
+	GameState.accuracy = (weighted_sum / total_notes_judged) * 100
+	signal_strength = maxf(signal_strength - 6, 0)
+	signal_bar.value = signal_strength
+	_update_hud()
+	if GameState.selected_difficulty == "Hard" and signal_strength <= 0:
+		GameState.failed = true
+		_on_song_finished()
 
 func _update_hud() -> void:
 	score_label.text = "SCORE: %d\nCOMBO: %d\nACC: %.2f%%" % [

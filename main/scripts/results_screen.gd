@@ -10,13 +10,20 @@ signal change_screen(screen_name: String)
 func _ready() -> void:
 	var acc := GameState.accuracy
 	var grade := "D"
-	if acc >= 95: grade = "S"
+	if acc >= 98.0 and int(GameState.judgments["miss"]) == 0: grade = "SS"
+	elif acc >= 95: grade = "S"
 	elif acc >= 90: grade = "A"
 	elif acc >= 80: grade = "B"
 	elif acc >= 70: grade = "C"
-	GameState.save_current_score(grade)
 	
-	grade_label.text = grade
+	if GameState.failed:
+		grade_label.text = "FAILED"
+		grade_label.modulate = Color("#ff3b3b")
+	else:
+		GameState.save_current_score(grade)
+		grade_label.text = grade
+		grade_label.modulate = Color.WHITE
+	
 	var j: Dictionary = GameState.judgments
 	stats_label.text = (
 		"SCORE: %d\nMAX COMBO: %d\nACCURACY: %.2f%%\n\n"

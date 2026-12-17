@@ -16,7 +16,7 @@ var _audio_started: bool = false
 
 @onready var player: AudioStreamPlayer = AudioStreamPlayer.new()
 @onready var sfx_player: AudioStreamPlayer = AudioStreamPlayer.new()
-var _hit_wav: AudioStreamWAV
+var _lane_wavs: Array[AudioStreamWAV] = []
 var _tune_wav: AudioStreamWAV
 
 signal live_onset(target_time: float, is_heavy: bool)
@@ -37,9 +37,9 @@ func _ready() -> void:
 	var bus_idx := AudioServer.get_bus_index(&"Analysis")
 	if bus_idx != -1:
 		_spectrum = AudioServer.get_bus_effect_instance(bus_idx, 0) as AudioEffectSpectrumAnalyzerInstance
-	_hit_wav = _make_click_wav(880, 0.035)
 	_tune_wav = _make_click_wav(320, 0.06, true)
-	
+	for freq in [523.25, 659.25, 783.99, 1046]:
+		_lane_wavs.append(_make_click_wav(freq, 0.04))
 func play_song(stream: AudioStream, song_bpm: float = 120, offset_ms: float = 0, p_lead_in: float = 2) -> void:
 	bpm = song_bpm
 	sec_per_beat = 60 / bpm
@@ -112,8 +112,8 @@ func _on_player_finished() -> void:
 	is_playing = false
 	song_finished.emit()
 	
-func play_hit_sfx() -> void:
-	sfx_player.stream = _hit_wav
+func play_hit_sfx(lane: int = 0) -> void:
+	sfx_player.stream = _lane_wavs[lane % 4]
 	sfx_player.play()
 
 func play_tune_sfx() -> void:

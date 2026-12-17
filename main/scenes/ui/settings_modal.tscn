@@ -1,0 +1,194 @@
+[gd_scene format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/EBGaramond-Bold.ttf" id="1_bold"]
+[ext_resource type="Script" path="res://scripts/settings_modal.gd" id="2_settings"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_backdrop"]
+bg_color = Color(0.03, 0.03, 0.05, 0.78)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_amber"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+bg_color = Color(0.9607843, 0.61960787, 0.043137256, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="SettingsModal" type="PanelContainer"]
+process_mode = 3
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_backdrop")
+script = ExtResource("2_settings")
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(760, 0)
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Header" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("1_bold")
+theme_override_font_sizes/font_size = 36
+text = "Settings"
+
+[node name="BtnClose" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "✕"
+
+[node name="ScrollSpeedRow" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Label" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/ScrollSpeedRow"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+text = "Scroll Speed"
+
+[node name="ScrollSpeedSlider" type="HSlider" parent="CenterContainer/PanelContainer/VBoxContainer/ScrollSpeedRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+min_value = 450.0
+max_value = 1200.0
+step = 25.0
+value = 650.0
+
+[node name="ScrollSpeedValue" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/ScrollSpeedRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+text = "650"
+horizontal_alignment = 2
+
+[node name="MusicVolRow" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Label" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/MusicVolRow"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+text = "Music Volume"
+
+[node name="MusicVolSlider" type="HSlider" parent="CenterContainer/PanelContainer/VBoxContainer/MusicVolRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+value = 100.0
+
+[node name="MusicVolValue" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/MusicVolRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+
+[node name="SfxVolRow" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Label" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/SfxVolRow"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+text = "SFX Volume"
+
+[node name="SfxVolSlider" type="HSlider" parent="CenterContainer/PanelContainer/VBoxContainer/SfxVolRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+value = 100.0
+
+[node name="SfxVolValue" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/SfxVolRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+
+[node name="KeybindRow" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/KeybindRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "KEYBIND PRESET"
+
+[node name="BtnPresetDFJK" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/KeybindRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "D F J K"
+
+[node name="BtnPresetAS" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/KeybindRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "A S ; '"
+
+[node name="BtnPresetZX" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/KeybindRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Z X , ."
+
+[node name="CalibrationBox" type="PanelContainer" parent="CenterContainer/PanelContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/CalibrationBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Label" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/CalibrationBox/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Tap to Calibrate"
+
+[node name="CalOffsetLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/CalibrationBox/HBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "OFFSET +0 ms"
+
+[node name="BtnCalTap" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/CalibrationBox/HBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "START"
+
+[node name="Footer" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="BtnReset" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "RESET DEFAULTS"
+
+[node name="Spacer" type="Control" parent="CenterContainer/PanelContainer/VBoxContainer/Footer"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="BtnApply" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.05490196, 0.05490196, 0.07058824, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_amber")
+text = "APPLY & CLOSE"

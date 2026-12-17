@@ -1,10 +1,10 @@
 extends Control
 
 const LANE_COLORS := [
+	Color("#3b82f6"),
+	Color("#14b8a6"),
 	Color("#f59e0b"),
-	Color("#ff3b3b"),
-	Color("#ff3b3b"),
-	Color("#f59e0b")
+	Color("#ec4899")
 ]
 
 var target_time: float = 0
@@ -12,6 +12,7 @@ var lane: int = 0
 var duration: float = 0
 var hit: bool = false
 var missed: bool = false
+var broken: bool = false
 
 @onready var body: ColorRect = $Body
 @onready var hold_tail: ColorRect = $HoldTail
@@ -22,6 +23,8 @@ func setup(p_time: float ,p_lane: int, p_duration: float, lane_width: float, scr
 	duration = p_duration
 	hit = false
 	missed = false
+	broken = false
+	modulate.a = 1.0
 	
 	var col: Color = LANE_COLORS[lane % 4]
 	body.color = col
@@ -49,3 +52,10 @@ func update_position(song_time: float, receptor_y: float, scroll_speed: float) -
 		return
 	var time_diff := target_time - song_time
 	position.y = receptor_y - (time_diff * scroll_speed) - (size.y * 0.5)
+	if missed:
+		modulate.a = clampf(1 - ((song_time - target_time) / 0.35), 0, 1)
+
+func set_broken() -> void:
+	broken = true
+	body.color = Color("#52525b")
+	hold_tail.color = Color("#3f3f46")

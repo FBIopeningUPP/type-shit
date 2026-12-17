@@ -1,6 +1,8 @@
 extends Control
 
 signal note_judged(judgment: String, lane: int, offset_ms: float)
+signal hold_tick
+signal hold_broken(lane: int)
 
 const HIT_WINDOWS := {
 	"marvelous": 0.025,
@@ -25,6 +27,9 @@ var chart_notes: Array = []
 var next_node_idx: int = 0
 var active_notes: Array = []
 var _live_state := {"lane": 0, "dir": 1, "mode": 0, "count": 0}
+var _hit_flash: Array[float] = [0, 0, 0, 0]
+var _miss_shake: Array[float] = [0, 0, 0, 0]
+var _next_hold_tick: Dictionary = {}
 
 func _ready() -> void:
 	scroll_speed = GameState.scroll_speed
@@ -70,8 +75,14 @@ func _process(delta: float) -> void:
 		note.update_position(song_time, receptor_y, scroll_speed)
 		if not note.hit and not note.missed and (_judge_time() - note.target_time) > MISS_WINDOW:
 			note.missed = true
+			_miss_shake[note.lane] = 1.0
 			note_judged.emit("miss", note.lane, 0.0)
+		if note.hit and not note.missed and note.duration > 0 and _next_hold_tick.has(note):
+			if song_time >= _next_hold_tick[note] and song_time < note.target_time + note.duration:
+				hold_tick.emit()
+				_next_hold_tick[note] += Conductor.sec_per_beat * 0.5
 		if note.hit and not note.missed and note.duration > 0 and song_time >= note.target_time + note.duration:
+			_next_hold_tick.erase(note)
 			note_judged.emit("marvelous", note.lane, 0.0)
 			active_notes.remove_at(i)
 			note.queue_free()
@@ -85,6 +96,8 @@ func _process(delta: float) -> void:
 			lane_alpha[i] = .28
 		else:
 			lane_alpha[i] = maxf(lane_alpha[i] - delta * 2.5, 0)
+		_hit_flash[i] = maxf(_hit_flash[i] - delta * 6.0, 0.0)
+		_miss_shake[i] = maxf(_miss_shake[i] - delta * 5.0, 0.0)
 	
 	queue_redraw()
 
@@ -122,16 +135,26 @@ func _draw() -> void:
 	for i in range(LANE_COUNT):
 		var pressed := Input.is_action_pressed("lane_" + str(i))
 		var y_off := 4 if pressed else 0
-		var pad_rect := Rect2(i * lane_width + 10, receptor_y + 18 + y_off, lane_width - 20, 56)
+		var x_shake := sin(_miss_shake[i] * PI * 6.0) * 6.0 * _miss_shake[i] if _miss_shake[i] > 0.0 else 0.0
+		var pad_rect := Rect2(i * lane_width + 10 + x_shake, receptor_y + 18 + y_off, lane_width - 20, 56)
 		var pad_col := Color(0.96, 0.62, 0.04, 0.9) if pressed else Color(0.14, 0.14, 0.18, 0.95)
 		draw_rect(pad_rect, pad_col)
 		draw_rect(pad_rect, Color(1, 1, 1, 0.35), false, 2)
 		draw_string(font, pad_rect.position + Vector2(pad_rect.size.x * 0.5 - 9, 36), KEYS[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color.WHITE)
+		if _hit_flash[i] > 0.0:
+			var flash_rect := Rect2(i * lane_width + 6, receptor_y - 14, lane_width - 12, 28)
+			draw_rect(flash_rect, Color(1.0, 0.9, 0.5, _hit_flash[i] * 0.65))
+		if _miss_shake[i] > 0.0:
+			var miss_rect := Rect2(i * lane_width, 0, lane_width, size.y)
+			draw_rect(miss_rect, Color(1.0, 0.15, 0.15, _miss_shake[i] * 0.25))
 	
 	for i in range(LANE_COUNT):
 		if lane_alpha[i] > 0:
 			var rect := Rect2(i * lane_width, 0, lane_width, size.y)
 			draw_rect(rect, Color(1, .35, .35, lane_alpha[i]))
+	
+	if Conductor.is_playing and _judge_time() < 0.0:
+		draw_string(font, Vector2(0, receptor_y * 0.45), "TUNING...", HORIZONTAL_ALIGNMENT_CENTER, size.x, 32, Color(0.96, 0.62, 0.04, 0.9))
 func _unhandled_input(event: InputEvent) -> void:
 	if not Conductor.is_playing:
 		return
@@ -168,10 +191,13 @@ func _try_hit_lane(lane: int) -> void:
 	elif best_diff <= HIT_WINDOWS["great"]:
 		judgment = "great"
 	
+	_hit_flash[lane] = 1.0
 	note_judged.emit(judgment, lane, signed_ms)
 	if best_note.duration <= 0.0:
 		active_notes.erase(best_note)
 		best_note.queue_free()
+	else:
+		_next_hold_tick[best_note] = Conductor.song_position + (Conductor.sec_per_beat * 0.5)
 
 func _try_release_lane(lane: int) -> void:
 	var song_time := _judge_time()
@@ -180,12 +206,16 @@ func _try_release_lane(lane: int) -> void:
 		if not is_instance_valid(note) or note.lane != lane:
 			continue
 		if note.hit and not note.missed and note.duration > 0.0:
+			_next_hold_tick.erase(note)
 			if song_time < note.target_time + note.duration - MISS_WINDOW:
 				note.missed = true
-				note_judged.emit("miss", lane, 0.0)
+				note.set_broken()
+				_miss_shake[lane] = 1.0
+				hold_broken.emit(lane)
 			else:
+				_hit_flash[lane] = 1.0
 				note_judged.emit("marvelous", lane, 0.0)
-			active_notes.remove_at(i)
-			note.queue_free()
+				active_notes.remove_at(i)
+				note.queue_free()
 			return
 			continue

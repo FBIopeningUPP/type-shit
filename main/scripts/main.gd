@@ -7,7 +7,7 @@ const SCREENS := {
 	"editor": preload("res://scenes/editor/editor_screen.tscn")
 }
 
-@onready var screen_container: Control = $ScreenContainer
+@onready var screen_container: Control = %ScreenContainer
 var current_screen: Control = null
 
 func _ready() -> void:

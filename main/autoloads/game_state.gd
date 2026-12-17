@@ -1,5 +1,13 @@
 extends Node
 
+const KEYBIND_PRESETS := {
+	"DFJK": [KEY_D, KEY_F, KEY_J, KEY_K],
+	"AS;'": [KEY_A, KEY_S, KEY_SEMICOLON, KEY_APOSTROPHE],
+	"ZX,.": [KEY_Z, KEY_X, KEY_COMMA, KEY_PERIOD],
+}
+
+var keybind_preset: String = "DFJK"
+
 var selected_freq: float = 93.7
 var selected_station_name: String = "Night shift signals"
 var song_title: String = "Demo Track"
@@ -14,6 +22,7 @@ var audio_offset_ms: float = 0
 var score: int = 0
 var max_combo: int = 0
 var accuracy: float = 100
+var failed: bool = false
 var judgments: Dictionary = {
 	"marvelous": 0,
 	"perfect": 0,
@@ -39,6 +48,19 @@ func _ready() -> void:
 	load_scores()
 	load_settings()
 	apply_audio_volume()
+
+func apply_keybinds(preset: String) -> void:
+	if not KEYBIND_PRESETS.has(preset):
+		return
+	keybind_preset = preset
+	var keys: Array = KEYBIND_PRESETS[preset]
+	for i in range(4):
+		var action := "lane_" + str(i)
+		InputMap.action_erase_events(action)
+		var ev := InputEventKey.new()
+		ev.physical_keycode = keys[i]
+		InputMap.action_add_event(action, ev)
+
 func load_scores() -> void:
 	if not FileAccess.file_exists(SAVE_PATH):
 		return
@@ -58,6 +80,8 @@ func save_current_score(grade: String) -> void:
 		}
 		var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 		file.store_string(JSON.stringify(high_scores, "\t"))
+	if failed:
+		return
 
 func get_best_score(title: String) -> Dictionary:
 	return high_scores.get(title, {})
@@ -68,6 +92,7 @@ func reset_results() -> void:
 	accuracy = 100
 	for k in judgments.keys():
 		judgments[k] = 0
+	failed = false
 		
 func save_settings() -> void:
 	var cfg := ConfigFile.new()
