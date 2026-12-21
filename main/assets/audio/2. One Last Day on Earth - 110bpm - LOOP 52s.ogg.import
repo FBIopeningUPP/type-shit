@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://vtt5ssog16ml"
+path="res://.godot/imported/2. One Last Day on Earth - 110bpm - LOOP 52s.ogg-b8e83b2185677620f82feb7349b652ba.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/audio/2. One Last Day on Earth - 110bpm - LOOP 52s.ogg"
+dest_files=["res://.godot/imported/2. One Last Day on Earth - 110bpm - LOOP 52s.ogg-b8e83b2185677620f82feb7349b652ba.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -39,10 +39,12 @@ func _ready() -> void:
 	highway.hold_broken.connect(_on_hold_broken)
 	_update_hud()
 	Conductor.song_finished.connect(_on_song_finished)
+	Conductor.beat.connect(_on_beat)
 	
 	var notes: Array = []
 	var bpm := GameState.song_bpm
 	var offset_ms := GameState.audio_offset_ms
+	var play_stream: AudioStream = GameState.song_stream
 	if GameState.test_chart_path != "" or GameState.song_stream == null:
 		var chart_path := GameState.test_chart_path if GameState.test_chart_path != "" else "res://charts/demo_track.json"
 		var chart := ChartLoader.load_chart(chart_path)
@@ -59,6 +61,9 @@ func _ready() -> void:
 		notes = chosen.get("notes", [])
 		bpm = float(chart.get("bpm", 120))
 		offset_ms += float(chart.get("offset_ms", 0))
+		if play_stream == null and str(chart.get("audio", "")) != "":
+			play_stream = load(str(chart["audio"]))
+		%SongTitleLabel.text = str(chart.get("title", GameState.song_title))
 	elif GameState.song_stream != null:
 		if GameState.song_stream is AudioStreamWAV:
 			notes = BeatmapGenerator.generate(
@@ -74,11 +79,10 @@ func _ready() -> void:
 	if not notes.is_empty():
 		var last: NoteData = notes[-1]
 		chart_end_time = last.time + last.duration + 1.5
-	Conductor.play_song(GameState.song_stream, bpm, offset_ms)
+	Conductor.play_song(play_stream, bpm, offset_ms)
 	
 	%StationFreqLabel.text = "FM %.1f" % GameState.selected_freq
 	%StationNameLabel.text = GameState.selected_station_name
-	%SongTitleLabel.text = GameState.song_title
 	
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	pause_overlay.visible = false
@@ -98,11 +102,15 @@ func _ready() -> void:
 	)
 
 func _process(_delta: float) -> void:
-	if Conductor.is_playing and GameState.song_stream:
-		var length := GameState.song_stream.get_length()
+	if Conductor.is_playing and Conductor.player.stream:
+		var length := Conductor.player.stream.get_length()
 		if length > 0:
 			var pos := clampf(Conductor.song_position, 0.0, length)
 			song_progress.value = (pos / length) * 100.0
+			if signal_strength < 35:
+				%StationFreqLabel.modulate.a = 0.7 + randf() * 0.3
+			else:
+				%StationFreqLabel.modulate.a = 1
 			%TimeLabel.text = "%d:%02d / %d:%02d" % [int(pos) / 60, int(pos) % 60, int(length) / 60, int(length) % 60]
 	elif Conductor.is_playing and chart_end_time > 0 and Conductor.song_position >= chart_end_time:
 		_on_song_finished()
@@ -127,6 +135,7 @@ func _toggle_pause() -> void:
 		Conductor.lookahead_player.stream_paused = paused
 
 func _on_song_finished() -> void:
+	GameState.last_signal = signal_strength
 	if GameState.return_to_editor:
 		GameState.return_to_editor = false
 		GameState.test_chart_path = ""
@@ -148,7 +157,11 @@ func _on_note_judged(judgement: String, lane: int, offset_ms: float = 0) -> void
 		signal_strength = minf(signal_strength + 2, 100)
 		Conductor.play_hit_sfx(lane)
 	signal_bar.value = signal_strength
-	if is_hard and signal_strength <= 0:
+	if judgement == "miss":
+		var tw := create_tween()
+		tw.tween_property(highway, "modulate", Color(1, 0.75, 0.755, 0.85), 0.04)
+		tw.tween_property(highway, "modulate", Color.WHITE, 0.14)
+	if signal_strength <= 0:
 		GameState.failed = true
 		_on_song_finished()
 		return
@@ -176,7 +189,7 @@ func _on_hold_broken(_lane: int) -> void:
 	signal_strength = maxf(signal_strength - 6, 0)
 	signal_bar.value = signal_strength
 	_update_hud()
-	if GameState.selected_difficulty == "Hard" and signal_strength <= 0:
+	if signal_strength <= 0:
 		GameState.failed = true
 		_on_song_finished()
 
@@ -187,5 +200,18 @@ func _update_hud() -> void:
 		GameState.accuracy,
 	]
 
+func _on_beat(_beat_num: int) -> void:
+	if not Conductor.is_playing or Conductor.song_position < 0:
+		return
+	var tw := create_tween()
+	%StationFreqLabel.scale = Vector2(1.06, 1.06)
+	tw.tween_property(%StationFreqLabel, "scale", Vector2.ONE, 0.15)
+
 func _exit_tree() -> void:
+	if Conductor.beat.is_connected(_on_beat):
+		Conductor.beat.disconnect(_on_beat)
+	if Conductor.song_finished.is_connected(_on_song_finished):
+		Conductor.song_finished.disconnect(_on_song_finished)
+	if Conductor.live_onset.is_connected(highway.spawn_live_onset):
+		Conductor.live_onset.disconnect(highway.spawn_live_onset)
 	Conductor.stop_song()

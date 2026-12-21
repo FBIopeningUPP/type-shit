@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://dyphb1edlspbh"
+path="res://.godot/imported/1. For Better Tomorrow - 120bpm - LOOP 56s.wav-2dfd8e1947ffa0c5d6e6bd93f456183c.sample"
+
+[deps]
+
+source_file="res://assets/audio/1. For Better Tomorrow - 120bpm - LOOP 56s.wav"
+dest_files=["res://.godot/imported/1. For Better Tomorrow - 120bpm - LOOP 56s.wav-2dfd8e1947ffa0c5d6e6bd93f456183c.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

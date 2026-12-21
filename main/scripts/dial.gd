@@ -38,7 +38,7 @@ func _draw() -> void:
 	var font := ThemeDB.fallback_font
 	for i in range(41):
 		var f := MIN_FREQ + i * 0.5
-		var x := (i / 40) * w
+		var x := (i / 40.0) * w
 		var is_major := fmod(f, 2) == 0
 		var is_mid := not is_major and is_equal_approx(f, round(f))
 		
@@ -51,7 +51,7 @@ func _draw() -> void:
 			draw_string(font, Vector2(x - 10, h -32), label, HORIZONTAL_ALIGNMENT_CENTER, -1, 14, Color(0.75, .75, 0.8))
 	
 	for s in stations:
-		var sx := _freq_to_x(needle_freq)
+		var sx := _freq_to_x(s)
 		draw_circle(Vector2(sx, 16), 4, Color(.95, .6, .2))
 	
 	var nx := _freq_to_x(needle_freq)

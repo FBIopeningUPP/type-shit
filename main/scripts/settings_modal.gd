@@ -53,22 +53,22 @@ func _start_calibration() -> void:
 	for i in range(8):
 		get_tree().create_timer(i * CLICK_INTERVAL).timeout.connect(func():
 			if _calibrating:
-				Condcutor.play_hit_sfx(0)
+				Conductor.play_hit_sfx(0)
 		)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible or not _calibrating:
 		return
 	if event.is_action_pressed("lane_0"):
-		var tap_t := (Time.get_ticks_msec() - _cal_start_ms) / 1000
+		var tap_t := (Time.get_ticks_msec() - _cal_start_ms) / 1000.0
 		var nearest := roundf(tap_t / CLICK_INTERVAL) * CLICK_INTERVAL
-		_cal_taps.append((tap_t / CLICK_INTERVAL) * 1000)
+		_cal_taps.append((tap_t - nearest) * 1000.0)
 		%BtnCalTap.text = "TAP (%d/8)" % _cal_taps.size()
 		if _cal_taps.size() >= 8:
-			var sum := 0
+			var sum := 0.0
 			for i in range(2, 8):
 				sum += _cal_taps[i]
-			_measured_offset_ms = snappedf(clampf(sum / 6, -200, 200), 5)
+			_measured_offset_ms = snappedf(clampf(sum / 6.0, -200, 200), 5)
 			_calibrating = false
 			%BtnCalTap.text = "TEST"
 			_update_labels()

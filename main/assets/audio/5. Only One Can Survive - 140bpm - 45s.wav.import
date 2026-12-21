@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://dyooqu15syxih"
+path="res://.godot/imported/5. Only One Can Survive - 140bpm - 45s.wav-35b95cd7bb951bd0b823a2b021c64754.sample"
+
+[deps]
+
+source_file="res://assets/audio/5. Only One Can Survive - 140bpm - 45s.wav"
+dest_files=["res://.godot/imported/5. Only One Can Survive - 140bpm - 45s.wav-35b95cd7bb951bd0b823a2b021c64754.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

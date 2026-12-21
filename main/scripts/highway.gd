@@ -110,8 +110,8 @@ func _spawn_note(data: NoteData) -> void:
 func spawn_live_onset(target_time: float, is_heavy: bool) -> void:
 	var generated: Array = []
 	BeatmapGenerator._append_musical_notes(generated, target_time, is_heavy, _live_state)
-	for d in generated:
-		_spawn_note(NoteData.new(float(d["time"]), int(d["lane"]), float(d.get("duration", 0))))
+	for n: NoteData in generated:
+		_spawn_note(n)
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.06, 0.06, 0.08, 0.92))

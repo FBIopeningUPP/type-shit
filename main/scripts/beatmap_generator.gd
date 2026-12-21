@@ -81,8 +81,8 @@ static func _append_musical_notes(notes: Array, time: float, is_heavy: bool, sta
 			lane = (lane + 2) % 4
 	state["lane"] = lane
 	state["count"] += 1
-	notes.append({"time": time, "lane": lane, "duration": 0})
+	notes.append(NoteData.new(time, lane, 0))
 	
 	if is_heavy:
 		var pair_lane := 3 -lane
-		notes.append({"time": time, "lane": pair_lane, "duration": 0})
+		notes.append(NoteData.new(time, pair_lane, 0))

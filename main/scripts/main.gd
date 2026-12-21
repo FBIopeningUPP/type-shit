@@ -12,6 +12,7 @@ var current_screen: Control = null
 
 func _ready() -> void:
 	show_screen("tune")
+	%TopBar.settings_pressed.connect(func(): %SettingsModal.open())
 
 func show_screen(screen_name: String) -> void:
 	if not SCREENS.has(screen_name):
@@ -24,6 +25,8 @@ func show_screen(screen_name: String) -> void:
 	
 	current_screen = SCREENS[screen_name].instantiate()
 	screen_container.add_child(current_screen)
+	%TopBar.set_frequency(GameState.selected_freq)
+	%TopBar.set_status("OFF AIR" if screen_name == "results" else "ON AIR")
 	
 	if current_screen.has_signal("change_screen"):
 		current_screen.change_screen.connect(show_screen)

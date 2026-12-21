@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://d00e7c86agc4k"
+path="res://.godot/imported/4. Ready As Can Be - 208bpm - LOOP 25s.wav-1e3a3a28dcf1630091b0728ee41a8606.sample"
+
+[deps]
+
+source_file="res://assets/audio/4. Ready As Can Be - 208bpm - LOOP 25s.wav"
+dest_files=["res://.godot/imported/4. Ready As Can Be - 208bpm - LOOP 25s.wav-1e3a3a28dcf1630091b0728ee41a8606.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

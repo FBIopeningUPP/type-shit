@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cuvq65nml3lbc" path="res://scripts/main.gd" id="1_o5qli"]
 [ext_resource type="PackedScene" path="res://scenes/ui/top_bar.tscn" id="2_topbar"]
+[ext_resource type="PackedScene" path="res://scenes/ui/settings_modal.tscn" id="3_settings"]
 
 [node name="Main" type="Control" unique_id=1570959630]
 layout_mode = 3
@@ -29,3 +30,7 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
+
+[node name="SettingsModal" parent="." unique_id=1778550232 instance=ExtResource("3_settings")]
+unique_name_in_owner = true
+layout_mode = 1

@@ -23,6 +23,9 @@ var score: int = 0
 var max_combo: int = 0
 var accuracy: float = 100
 var failed: bool = false
+var last_signal: float = 100
+var last_was_new_record: bool = false
+
 var judgments: Dictionary = {
 	"marvelous": 0,
 	"perfect": 0,
@@ -43,6 +46,9 @@ var selected_difficulty: String = "Normal"
 
 var test_chart_path: String = ""
 var return_to_editor: bool = false
+
+var editor_audio_path: String = ""
+var editor_song_id: String = ""
 
 func _ready() -> void:
 	load_scores()
@@ -82,6 +88,7 @@ func save_current_score(grade: String) -> void:
 		file.store_string(JSON.stringify(high_scores, "\t"))
 	if failed:
 		return
+	last_was_new_record = score > int(prev.get("score", -1))
 
 func get_best_score(title: String) -> Dictionary:
 	return high_scores.get(title, {})
@@ -93,6 +100,8 @@ func reset_results() -> void:
 	for k in judgments.keys():
 		judgments[k] = 0
 	failed = false
+	last_signal = 100
+	last_was_new_record = false
 		
 func save_settings() -> void:
 	var cfg := ConfigFile.new()
@@ -102,6 +111,7 @@ func save_settings() -> void:
 	cfg.set_value("calibration", "audio_offset_ms", audio_offset_ms)
 	cfg.set_value("audio", "music_volume", music_volume)
 	cfg.set_value("audio", "sfx_volume", sfx_volume)
+	cfg.set_value("gameplay", "keybind_preset", keybind_preset)
 	cfg.save(SETTINGS_PATH)
 
 func load_settings() -> void:
@@ -114,6 +124,7 @@ func load_settings() -> void:
 	audio_offset_ms = float(cfg.get_value("calibration", "audio_offset_ms", audio_offset_ms))
 	music_volume = float(cfg.get_value("audio", "music_volume", music_volume))
 	sfx_volume = float(cfg.get_value("audio", "sfx_volume", sfx_volume))
+	keybind_preset = str(cfg.get_value("gameplay", "keybind_preset", keybind_preset))
 	
 func apply_audio_volume() -> void:
 	_set_bus_pct(&"Music", music_volume)
@@ -125,3 +136,6 @@ func _set_bus_pct(bus_name: StringName, pct: float) -> void:
 		return
 	AudioServer.set_bus_mute(idx, pct <= 0)
 	AudioServer.set_bus_volume_db(idx, linear_to_db(maxf(pct / 100, 0.001)))
+
+func _record_key(title: String) -> String:
+	return "%s::%s" % [title, selected_difficulty]

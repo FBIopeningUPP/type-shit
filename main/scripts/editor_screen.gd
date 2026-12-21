@@ -59,6 +59,14 @@ func _ready() -> void:
 	)
 	%BtnOffsetMinus.pressed.connect(func(): %OffsetSlider.value -= 10)
 	%BtnOffsetPlus.pressed.connect(func(): %OffsetSlider.value += 10)
+	
+	if GameState.editor_audio_path != "":
+		_on_audio_selected(GameState.editor_audio_path)
+		if GameState.editor_song_id != "":
+			song_id = GameState.editor_song_id
+			_reload_chart()
+		GameState.editor_audio_path = ""
+		GameState.editor_song_id = ""
 
 func _process(delta: float) -> void:
 	if is_playing:
@@ -282,8 +290,11 @@ func _test_play() -> void:
 	GameState.selected_difficulty = "Normal"
 	GameState.test_chart_path = path
 	GameState.return_to_editor = true
+	GameState.editor_audio_path = audio_path
+	GameState.editor_song_id = song_id
 	player.stop()
 	change_screen.emit("game")
+	
 func _on_tap_bpm() -> void:
 	var now := Time.get_ticks_msec()
 	if not _bpm_taps.is_empty() and (now - _bpm_taps[-1]) > 2000:
@@ -301,5 +312,5 @@ func _snap_detected_onsets() -> void:
 	_push_undo()
 	var raw := BeatmapGenerator.generate(player.stream, GameState.sensitivity, GameState.min_gap_ms, bpm)
 	notes.clear()
-	for d in raw:
-		notes.append(NoteData.new(_snap_time(float(d["time"])), int(d["lane"]), float(d.get("duration", 0.0))))
+	for n: NoteData in raw:
+		notes.append(NoteData.new(_snap_time(n.time), n.lane, n.duration))
