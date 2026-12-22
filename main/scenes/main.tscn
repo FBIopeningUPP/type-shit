@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://c4maq3ncc7mlq"]
 
 [ext_resource type="Script" uid="uid://cuvq65nml3lbc" path="res://scripts/main.gd" id="1_o5qli"]
-[ext_resource type="PackedScene" path="res://scenes/ui/top_bar.tscn" id="2_topbar"]
-[ext_resource type="PackedScene" path="res://scenes/ui/settings_modal.tscn" id="3_settings"]
+[ext_resource type="PackedScene" uid="uid://vu2bcrmxs3kk" path="res://scenes/ui/top_bar.tscn" id="2_topbar"]
+[ext_resource type="PackedScene" uid="uid://1otcscv2pa82" path="res://scenes/ui/settings_modal.tscn" id="3_settings"]
 
 [node name="Main" type="Control" unique_id=1570959630]
 layout_mode = 3

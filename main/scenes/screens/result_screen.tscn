@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://cglsi3j6hk333"]
 
-[ext_resource type="Script" path="res://scripts/results_screen.gd" id="1_results"]
-[ext_resource type="FontFile" path="res://assets/fonts/EBGaramond-Bold.ttf" id="2_bold"]
+[ext_resource type="Script" uid="uid://4yyjaag2ubwy" path="res://scripts/results_screen.gd" id="1_results"]
+[ext_resource type="FontFile" uid="uid://br8c5r17e18vo" path="res://assets/fonts/EBGaramond-Bold.ttf" id="2_bold"]
 
 [node name="ResultScreen" type="Control" unique_id=1144537597]
 layout_mode = 3
@@ -12,7 +12,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_results")
 
-[node name="CenterContainer" type="CenterContainer" parent="."]
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=204980578]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -20,15 +20,15 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="PanelContainer" type="PanelContainer" parent="CenterContainer"]
+[node name="PanelContainer" type="PanelContainer" parent="CenterContainer" unique_id=1320835466]
 custom_minimum_size = Vector2(600, 0)
 layout_mode = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer" unique_id=545103240]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="GradeLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer"]
+[node name="GradeLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=1045734325]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_fonts/font = ExtResource("2_bold")
@@ -37,7 +37,7 @@ text = "S"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="StatsLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer"]
+[node name="StatsLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=1894486507]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Score: 0
@@ -45,18 +45,18 @@ Max Combo: 0
 Accuracy: 100%"
 horizontal_alignment = 1
 
-[node name="HBoxContainer" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer"]
+[node name="HBoxContainer" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=371537903]
 layout_mode = 2
 theme_override_constants/separation = 16
 alignment = 1
 
-[node name="BtnAgain" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/HBoxContainer"]
+[node name="BtnAgain" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/HBoxContainer" unique_id=102810588]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Play Again"
 
-[node name="BtnNew" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/HBoxContainer"]
+[node name="BtnNew" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/HBoxContainer" unique_id=643162724]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3

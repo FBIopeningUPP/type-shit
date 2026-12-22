@@ -9,9 +9,6 @@ anchors_preset = 0
 offset_right = 480.0
 offset_bottom = 960.0
 script = ExtResource("1_a33al")
-scroll_speed = 650.0
-receptor_y = 840.0
-spawn_lead_time = 2.0
 
 [node name="NotesContainer" type="Control" parent="." unique_id=761833035]
 layout_mode = 1

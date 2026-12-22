@@ -86,3 +86,19 @@ static func _append_musical_notes(notes: Array, time: float, is_heavy: bool, sta
 	if is_heavy:
 		var pair_lane := 3 -lane
 		notes.append(NoteData.new(time, pair_lane, 0))
+
+static func _estimate_bpm_from_envelope(env: Array[float], step_sec: float) -> float:
+	if env.size() < 100:
+		return 120.0
+	var best_bpm := 120
+	var best_score := -1
+	var min_lag := int((60 / 180) / step_sec)
+	var max_lag := int((60 / 60) / step_sec)
+	for lag in range(min_lag, min(max_lag + 1, env.size() / 2)):
+		var score := 0
+		for i in range(env.size() - lag):
+			score += env[i] * env[i + lag]
+		if score > best_score:
+			best_score = score
+			best_bpm = 60 / (float(lag) * step_sec)
+	return snappedf(best_bpm, 1)

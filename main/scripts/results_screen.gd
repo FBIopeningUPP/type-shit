@@ -30,7 +30,7 @@ func _ready() -> void:
 	stats_label.text = (
 		"%s%s\n%s\n\n"
 		+ "SCORE: %d\nMAX COMBO: %d\nACCURACY: %.2f%%\nSIGNAL: %s%%\n\n"
-		+ "MARVELOUS: %d\nPERCECT: %d\nGREAT: %d\nGOOD: %d\nMISS: %d"
+		+ "MARVELOUS: %d\nPERFECT: %d\nGREAT: %d\nGOOD: %d\nMISS: %d"
 	) % [
 		header, record_tag, GameState.song_title,
 		GameState.score,

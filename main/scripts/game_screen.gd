@@ -8,6 +8,8 @@ const JUDGMENT_POINTS := {
 	"miss": 0,
 }
 
+const DIFF_RANK := {"Easy": 0, "Normal": 1, "Hard": 2, "Expert": 3}
+
 const JUDGMENT_WEIGHT := {
 	"marvelous": 1,
 	"perfect": 1,
@@ -30,7 +32,7 @@ var _judgment_tween: Tween
 var combo: int = 0
 var total_notes_judged: int = 0
 var weighted_sum: float = 0
-
+var _resuming: bool = false
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	GameState.reset_results()
@@ -53,11 +55,7 @@ func _ready() -> void:
 		var diffs: Array = chart.get("difficulties", [])
 		if diffs.is_empty():
 			return
-		var chosen: Dictionary = diffs[0]
-		for d in diffs:
-			if d["name"] == GameState.selected_difficulty:
-				chosen = d
-				break
+		var chosen: Dictionary = _pick_difficulty(diffs, GameState.selected_difficulty)
 		notes = chosen.get("notes", [])
 		bpm = float(chart.get("bpm", 120))
 		offset_ms += float(chart.get("offset_ms", 0))
@@ -86,7 +84,7 @@ func _ready() -> void:
 	
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	pause_overlay.visible = false
-	%BtnResume.pressed.connect(_toggle_pause)
+	%BtnResume.pressed.connect(_resume_with_countdown)
 	%BtnRetry.pressed.connect(func():
 		get_tree().paused = false
 		change_screen.emit("game")
@@ -117,7 +115,10 @@ func _process(_delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
-		_toggle_pause()
+		if get_tree().paused:
+			_resume_with_countdown()
+		else:
+			_toggle_pause()
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
 		get_tree().paused = false
 		change_screen.emit("game")
@@ -181,6 +182,20 @@ func _on_note_judged(judgement: String, lane: int, offset_ms: float = 0) -> void
 	_judgment_tween.tween_property(judgment_label, "modulate:a", 0.0, 0.35).set_delay(0.15)
 	_update_hud()
 
+func _pick_difficulty(diffs: Array, wanted: String) -> Dictionary:
+	for d in diffs:
+		if str(d["name"]) == wanted:
+			return d
+	var want_rank: int = DIFF_RANK.get(wanted, 1)
+	var best: Dictionary = diffs[0]
+	var best_gap := 99
+	for d in diffs:
+		var gap := absi(int(DIFF_RANK.get(str(d["name"]), 1)) - want_rank)
+		if gap < best_gap:
+			best_gap = gap
+			best = d
+	return best
+
 func _on_hold_broken(_lane: int) -> void:
 	combo = 0
 	GameState.judgments["miss"] += 1
@@ -206,6 +221,20 @@ func _on_beat(_beat_num: int) -> void:
 	var tw := create_tween()
 	%StationFreqLabel.scale = Vector2(1.06, 1.06)
 	tw.tween_property(%StationFreqLabel, "scale", Vector2.ONE, 0.15)
+
+func _resume_with_countdown() -> void:
+	if _resuming or not get_tree().paused:
+		return
+	_resuming = true
+	pause_overlay.visible = true
+	for n in [3, 2, 1]:
+		judgment_label.text = str(n)
+		judgment_label.modulate.a = 1
+		Conductor.play_hit_sfx(0)
+		await get_tree().create_timer(0.45, true).timeout
+	judgment_label.modulate.a = 0
+	_resuming = false
+	_toggle_pause()
 
 func _exit_tree() -> void:
 	if Conductor.beat.is_connected(_on_beat):

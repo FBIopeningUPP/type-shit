@@ -30,11 +30,30 @@ var _live_state := {"lane": 0, "dir": 1, "mode": 0, "count": 0}
 var _hit_flash: Array[float] = [0, 0, 0, 0]
 var _miss_shake: Array[float] = [0, 0, 0, 0]
 var _next_hold_tick: Dictionary = {}
-
+var _key_labels: Array[String] = ["D", "F", "J", "K"]
+var _bursts: Array = []
+const BURST_COLOR := {
+	"marvelous": Color("#f559e0"),
+	"perfect": Color("#f4ebd9"),
+	"great": Color("#14b8a6"),
+	"good": Color("#3b82f6"),
+}
 func _ready() -> void:
 	scroll_speed = GameState.scroll_speed
 	lane_width = size.x / LANE_COUNT
+	for i in range(LANE_COUNT):
+		_key_labels[i] = _key_label_for("lane_" + str(i))
 	queue_redraw()
+
+func _key_label_for(action: String) -> String:
+	for ev in InputMap.action_get_events(action):
+		if ev is InputEventKey:
+			var code: int = ev.physical_keycode if ev.physical_keycode != 0 else ev.keycode
+			if code >= 32 and code < 127:
+				return String.chr(code).to_upper()
+			var label := OS.get_keycode_string(code)
+			return label if label.length() <= 3 else label.substr(0, 3)
+	return "?"
 
 func load_notes(notes: Array) -> void:
 	clear_notes()
@@ -99,6 +118,11 @@ func _process(delta: float) -> void:
 		_hit_flash[i] = maxf(_hit_flash[i] - delta * 6.0, 0.0)
 		_miss_shake[i] = maxf(_miss_shake[i] - delta * 5.0, 0.0)
 	
+	for i in range(_bursts.size() - 1, -1, -1):
+		_bursts[i]["age"] += delta
+		if _bursts[i]["age"] >= 0.22:
+			_bursts.remove_at(i)
+	
 	queue_redraw()
 
 func _spawn_note(data: NoteData) -> void:
@@ -115,6 +139,16 @@ func spawn_live_onset(target_time: float, is_heavy: bool) -> void:
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.06, 0.06, 0.08, 0.92))
+	if Conductor._spectrum and Conductor.is_playing:
+		var bar_count := 12
+		var bar_w := size.x / float(bar_count)
+		for b in range(bar_count):
+			var f_low := 40 + b * 320
+			var f_high := f_low + 320
+			var mag := clampf(Conductor._spectrum.get_magnitude_for_frequency_range(f_low, f_high).length() * 6, 0, 1)
+			var bar_h := mag * 90
+			var bar_rect := Rect2(b * bar_w + 4, size.y - bar_h, bar_w - 8, bar_h)
+			draw_rect(bar_rect, Color(0.96, 0.62, 0.04, 0.25))
 	for i in range(1, LANE_COUNT):
 		var x := i * lane_width
 		draw_line(Vector2(x, 0), Vector2(x, size.y), Color(1, 1, 1, 0.12), 2)
@@ -130,7 +164,6 @@ func _draw() -> void:
 				var col := Color(1, 1, 1, 0.22) if b % 4 == 0 else Color(1, 1, 1, 0.07)
 				draw_line(Vector2(0, by), Vector2(size.x, by), col, 2 if b % 4 == 0 else 1)
 	
-	const KEYS := ["D", "F", "J", "K"]
 	var font := ThemeDB.fallback_font
 	for i in range(LANE_COUNT):
 		var pressed := Input.is_action_pressed("lane_" + str(i))
@@ -140,7 +173,7 @@ func _draw() -> void:
 		var pad_col := Color(0.96, 0.62, 0.04, 0.9) if pressed else Color(0.14, 0.14, 0.18, 0.95)
 		draw_rect(pad_rect, pad_col)
 		draw_rect(pad_rect, Color(1, 1, 1, 0.35), false, 2)
-		draw_string(font, pad_rect.position + Vector2(pad_rect.size.x * 0.5 - 9, 36), KEYS[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color.WHITE)
+		draw_string(font, pad_rect.position + Vector2(pad_rect.size.x * 0.5 - 9, 36), _key_labels[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color.WHITE)
 		if _hit_flash[i] > 0.0:
 			var flash_rect := Rect2(i * lane_width + 6, receptor_y - 14, lane_width - 12, 28)
 			draw_rect(flash_rect, Color(1.0, 0.9, 0.5, _hit_flash[i] * 0.65))
@@ -152,6 +185,13 @@ func _draw() -> void:
 		if lane_alpha[i] > 0:
 			var rect := Rect2(i * lane_width, 0, lane_width, size.y)
 			draw_rect(rect, Color(1, .35, .35, lane_alpha[i]))
+	
+	for b in _bursts:
+		var t: float = b["age"] / 0.22
+		var cx: float = float(b["lane"]) * lane_width + lane_width * 0.5
+		var col: Color = b["color"]
+		col.a = 1 - t
+		draw_arc(Vector2(cx, receptor_y), 14 + t * 334, 0, TAU, 24, col, 3 * (1 - t))
 	
 	if Conductor.is_playing and _judge_time() < 0.0:
 		draw_string(font, Vector2(0, receptor_y * 0.45), "TUNING...", HORIZONTAL_ALIGNMENT_CENTER, size.x, 32, Color(0.96, 0.62, 0.04, 0.9))
@@ -192,6 +232,7 @@ func _try_hit_lane(lane: int) -> void:
 		judgment = "great"
 	
 	_hit_flash[lane] = 1.0
+	_bursts.append({ "lane": lane, "age": 0.0, "color": BURST_COLOR.get(judgment, Color.WHITE) })
 	note_judged.emit(judgment, lane, signed_ms)
 	if best_note.duration <= 0.0:
 		active_notes.erase(best_note)

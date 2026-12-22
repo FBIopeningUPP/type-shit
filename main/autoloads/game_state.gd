@@ -76,9 +76,10 @@ func load_scores() -> void:
 		high_scores = parsed
 
 func save_current_score(grade: String) -> void:
-	var prev: Dictionary = high_scores.get(song_title, {})
+	var key := _record_key(song_title)
+	var prev: Dictionary = high_scores.get(key, {})
 	if score > int(prev.get("score", -1)):
-		high_scores[song_title] = {
+		high_scores[key] = {
 			"score": score,
 			"accuracy": accuracy,
 			"max_combo": max_combo,
@@ -90,7 +91,11 @@ func save_current_score(grade: String) -> void:
 		return
 	last_was_new_record = score > int(prev.get("score", -1))
 
-func get_best_score(title: String) -> Dictionary:
+func get_best_score(title: String, difficulty: String = "") -> Dictionary:
+	var diff := difficulty if difficulty != "" else selected_difficulty
+	var key := "%s::%s" % [title, diff]
+	if high_scores.has(key):
+		return high_scores[key]
 	return high_scores.get(title, {})
 
 func reset_results() -> void:
