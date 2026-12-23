@@ -100,11 +100,12 @@ func _process(delta: float) -> void:
 			if song_time >= _next_hold_tick[note] and song_time < note.target_time + note.duration:
 				hold_tick.emit()
 				_next_hold_tick[note] += Conductor.sec_per_beat * 0.5
-		if note.hit and not note.missed and note.duration > 0 and song_time >= note.target_time + note.duration:
+		if note.hit and not note.missed and note.duration > 0 and song_time > note.target_time + note.duration + MISS_WINDOW:
 			_next_hold_tick.erase(note)
-			note_judged.emit("marvelous", note.lane, 0.0)
-			active_notes.remove_at(i)
-			note.queue_free()
+			note.missed = true
+			note.set_broken()
+			_miss_shake[note.lane] = 1
+			hold_broken.emit(note.lane)
 			continue
 		if song_time - (note.target_time + note.duration) > 0.35:
 			active_notes.remove_at(i)
@@ -195,6 +196,11 @@ func _draw() -> void:
 	
 	if Conductor.is_playing and _judge_time() < 0.0:
 		draw_string(font, Vector2(0, receptor_y * 0.45), "TUNING...", HORIZONTAL_ALIGNMENT_CENTER, size.x, 32, Color(0.96, 0.62, 0.04, 0.9))
+	
+	if Conductor.is_playing and Conductor.song_position < 0:
+		var secs_left := int(ceil(-Conductor.song_position))
+		draw_string(font, Vector2(size.x * 0.5 - 12, receptor_y * 0.42), str(secs_left), HORIZONTAL_ALIGNMENT_LEFT, -1, 48, Color("#f59e0b"))
+		draw_string(font, Vector2(size.x * 0.5 - 88, receptor_y * 0.50), "KEYS: D F J K", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("#f4ebd9"))
 func _unhandled_input(event: InputEvent) -> void:
 	if not Conductor.is_playing:
 		return

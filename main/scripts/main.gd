@@ -12,7 +12,7 @@ var current_screen: Control = null
 
 func _ready() -> void:
 	show_screen("tune")
-	%TopBar.settings_pressed.connect(func(): %SettingsModal.open())
+	%TopBar.settings_pressed.connect(func(): %SettingsModal.toggle())
 
 func show_screen(screen_name: String) -> void:
 	if not SCREENS.has(screen_name):
@@ -38,3 +38,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_2: show_screen("game")
 			KEY_F1: show_screen("editor")
 			KEY_3: show_screen("results")
+
+func set_crt_static(signal_pct: float) -> void:
+	var mat := %CrtRect.material as ShaderMaterial
+	if mat:
+		var alpha = lerpf(0.22, 0.06, clampf(signal_pct / 100, 0, 1))
+		mat.set_shader_parameter("scanline_alpha", alpha)

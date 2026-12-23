@@ -43,6 +43,7 @@ var scroll_speed: float = 650
 var music_volume: float = 85
 var sfx_volume: float = 85
 var selected_difficulty: String = "Normal"
+var selected_chart_path: String = "res://charts/for_better_tomorrow.json"
 
 var test_chart_path: String = ""
 var return_to_editor: bool = false
@@ -117,6 +118,7 @@ func save_settings() -> void:
 	cfg.set_value("audio", "music_volume", music_volume)
 	cfg.set_value("audio", "sfx_volume", sfx_volume)
 	cfg.set_value("gameplay", "keybind_preset", keybind_preset)
+	cfg.set_value("gameplay", "selected_difficulty", selected_difficulty)
 	cfg.save(SETTINGS_PATH)
 
 func load_settings() -> void:
@@ -130,6 +132,7 @@ func load_settings() -> void:
 	music_volume = float(cfg.get_value("audio", "music_volume", music_volume))
 	sfx_volume = float(cfg.get_value("audio", "sfx_volume", sfx_volume))
 	keybind_preset = str(cfg.get_value("gameplay", "keybind_preset", keybind_preset))
+	selected_difficulty = str(cfg.get_value("gameplay", "selected_difficulty", selected_difficulty))
 	
 func apply_audio_volume() -> void:
 	_set_bus_pct(&"Music", music_volume)

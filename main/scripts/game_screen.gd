@@ -48,7 +48,7 @@ func _ready() -> void:
 	var offset_ms := GameState.audio_offset_ms
 	var play_stream: AudioStream = GameState.song_stream
 	if GameState.test_chart_path != "" or GameState.song_stream == null:
-		var chart_path := GameState.test_chart_path if GameState.test_chart_path != "" else "res://charts/demo_track.json"
+		var chart_path := GameState.test_chart_path if GameState.test_chart_path != "" else GameState.selected_chart_path
 		var chart := ChartLoader.load_chart(chart_path)
 		if chart.is_empty():
 			return
@@ -152,12 +152,14 @@ func _on_note_judged(judgement: String, lane: int, offset_ms: float = 0) -> void
 	if judgement == "miss":
 		combo = 0
 		signal_strength = maxf(signal_strength - 10, 0)
+		Conductor.play_miss_sfx()
 	else:
 		combo += 1
 		GameState.max_combo = max(GameState.max_combo, combo)
 		signal_strength = minf(signal_strength + 2, 100)
 		Conductor.play_hit_sfx(lane)
 	signal_bar.value = signal_strength
+	_push_crt_static()
 	if judgement == "miss":
 		var tw := create_tween()
 		tw.tween_property(highway, "modulate", Color(1, 0.75, 0.755, 0.85), 0.04)
@@ -202,7 +204,9 @@ func _on_hold_broken(_lane: int) -> void:
 	total_notes_judged += 1
 	GameState.accuracy = (weighted_sum / total_notes_judged) * 100
 	signal_strength = maxf(signal_strength - 6, 0)
+	Conductor.play_miss_sfx()
 	signal_bar.value = signal_strength
+	_push_crt_static()
 	_update_hud()
 	if signal_strength <= 0:
 		GameState.failed = true
@@ -236,7 +240,15 @@ func _resume_with_countdown() -> void:
 	_resuming = false
 	_toggle_pause()
 
+func _push_crt_static() -> void:
+	var scene := get_tree().current_scene
+	if scene and scene.has_method("set_crt_static"):
+		scene.set_crt_static(signal_strength)
+
 func _exit_tree() -> void:
+	var scene := get_tree().current_scene
+	if scene and scene.has_method("set_crt_static"):
+		scene.set_crt_static(100.0)
 	if Conductor.beat.is_connected(_on_beat):
 		Conductor.beat.disconnect(_on_beat)
 	if Conductor.song_finished.is_connected(_on_song_finished):

@@ -23,6 +23,7 @@ static func _generate_from_wav_16(wav: AudioStreamWAV, sensitivity: float, min_g
 	var state := {"lane": 0, "dir": 1, "mode": 0, "count": 0}
 	
 	var frame := 0
+	var env: Array[float] = []
 	while frame + window_frames < total_frames:
 		var energy := 0.0
 		for i in range(0, window_frames, 4):
@@ -44,6 +45,7 @@ static func _generate_from_wav_16(wav: AudioStreamWAV, sensitivity: float, min_g
 		if history.size() > 20:
 			history.pop_front()
 		frame += window_frames
+	GameState.song_bpm = _estimate_bpm_from_envelope(env, 0.02)
 	return notes
 
 static func _generate_beat_grid(length: float, sensitivity: float, min_gap_ms: float, bpm: float) -> Array:

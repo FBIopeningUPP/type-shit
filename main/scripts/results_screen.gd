@@ -16,7 +16,7 @@ func _ready() -> void:
 	elif acc >= 80: grade = "B"
 	elif acc >= 70: grade = "C"
 	
-	var header := "SIGNAL LOST" if GameState.failed else "BROADCAST COMPLETE"
+	var header := "OFF AIR — SIGNAL LOST" if GameState.failed else "BROADCAST COMPLETE"
 	if GameState.failed:
 		grade_label.text = "FAILED"
 		grade_label.modulate = Color("#ff3b3b")

@@ -14,8 +14,18 @@ func open() -> void:
 	_update_labels()
 	visible = true
 
+func toggle() -> void:
+	if visible:
+		close()
+	else:
+		open()
+
+func close() -> void:
+	visible = false
+	_calibrating = false
+
 func _ready() -> void:
-	%BtnClose.pressed.connect(func(): visible = false; _calibrating = false)
+	%BtnClose.pressed.connect(close)
 	%BtnApply.pressed.connect(func():
 		GameState.audio_offset_ms = _measured_offset_ms
 		GameState.save_settings()
@@ -55,6 +65,17 @@ func _start_calibration() -> void:
 			if _calibrating:
 				Conductor.play_hit_sfx(0)
 		)
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed:
+		close()
+
+func _input(event: InputEvent) -> void:
+	if not visible:
+		return
+	if event.is_action_pressed("ui_cancel"):
+		close()
+		get_viewport().set_input_as_handled()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible or not _calibrating:

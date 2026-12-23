@@ -5,7 +5,6 @@ signal change_screen(screen_name: String)
 @onready var dial: Control = %Dial
 @onready var card_upload: Button = %CardUpload
 @onready var file_dialog: FileDialog = %AudioFileDialog
-@onready var card_demo: Button = %CardDemo
 @onready var sensitivity_slider: HSlider = %SensitivitySlider
 @onready var sensitivity_label: Label = %SensitivityLabel
 @onready var min_gap_slider: HSlider = %MinGapSlider
@@ -27,13 +26,6 @@ func _ready() -> void:
 			_open_web_file_picker()
 		else:
 			file_dialog.popup_centered(Vector2i(800, 500))
-	)
-	card_demo.pressed.connect(func():
-		_select_station(105.5, "Demo Track")
-		GameState.song_stream = null
-		GameState.song_title = "Demo Track"
-		_refresh_best_score()
-		preview_player.stop()
 	)
 	sensitivity_slider.value_changed.connect(_on_sensitivity_changed)
 	min_gap_slider.value_changed.connect(_on_min_gap_changed)
@@ -76,7 +68,16 @@ func _ready() -> void:
 	%BtnDiffEasy.pressed.connect(func(): _set_difficulty("Easy"))
 	%BtnDiffNormal.pressed.connect(func(): _set_difficulty("Normal"))
 	%BtnDiffHard.pressed.connect(func(): _set_difficulty("Hard"))
+	_update_diff_buttons()
+	_populate_chart_cards()
+	_select_first_station()
 	
+func _select_first_station() -> void:
+	for c in %Cards.get_children():
+		if c != card_upload:
+			c.pressed.emit()
+			return
+
 func _select_station(freq: float, station_name: String) -> void:
 	GameState.selected_freq = freq
 	GameState.selected_station_name = station_name
@@ -129,6 +130,7 @@ func _set_difficulty(diff: String) -> void:
 	GameState.selected_difficulty = diff
 	Conductor.play_tune_sfx()
 	_refresh_best_score()
+	_update_diff_buttons()
 
 func _open_web_file_picker() -> void:
 	_web_cb = JavaScriptBridge.create_callback(_open_web_file_loaded)
@@ -145,6 +147,11 @@ func _open_web_file_picker() -> void:
 		};
 		inp.click();
 	""")
+
+func _update_diff_buttons() -> void:
+	var map := {"Easy": %BtnDiffEasy, "Normal": %BtnDiffNormal, "Hard": %BtnDiffHard}
+	for d in map.keys():
+		map[d].modulate = Color("#f59e0b") if d == GameState.selected_difficulty else Color.WHITE
 
 func _open_web_file_loaded(args: Array) -> void:
 	var file_name: String = str(args[0])
@@ -163,6 +170,35 @@ func _open_web_file_loaded(args: Array) -> void:
 		_refresh_best_score()
 		preview_player.stream = stream
 		preview_player.play()
+
+func _populate_chart_cards() -> void:
+	var seen := {}
+	var idx := 0
+	for dir_path in ["user://charts", "res://charts"]:
+		var d := DirAccess.open(dir_path)
+		if d == null:
+			continue
+		for file_name in d.get_files():
+			if not file_name.ends_with(".json") or seen.has(file_name):
+				continue
+			seen[file_name] = true
+			var chart := ChartLoader.load_chart(dir_path + "/" + file_name)
+			if chart.is_empty():
+				continue
+			var freq := 89.5 + idx * 4
+			idx += 1
+			var btn := Button.new()
+			btn.text = "%.1f FM - %s (%d BPM)" % [freq, chart.get("title", file_name), int(chart.get("bpm", 120))]
+			%Cards.add_child(btn)
+			btn.pressed.connect(func():
+				_select_station(freq, str(chart.get("artist", "type-shit")))
+				GameState.selected_chart_path = str(chart.get("source_path", ""))
+				GameState.song_stream = null
+				GameState.song_title = str(chart.get("title", file_name))
+				GameState.song_bpm = float(chart.get("bpm", 120))
+				preview_player.stop()
+				_refresh_best_score()
+			)
 
 func _exit_tree() -> void:
 	preview_player.stop()
