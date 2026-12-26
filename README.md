@@ -1,41 +1,52 @@
-# type-shit
+# type-shit 🎧
 
-A pirate-radio rhythm game. Tune a station, hold the signal.
+made a little pirate radio rhythm game.
+
+the idea is pretty simple. tune into a station, start playing and try to keep the signal alive. hit your notes and everything stays clean. start missing and the signal gets worse, static kicks in and eventually you're just OFF AIR.
+
+has 4 lanes, tap and hold notes, a few different stations and some other stuff to mess around with.
 
 ![gameplay](screenshot.png)
 
-- **Play in browser:** https://fbiopeningup.itch.io/type-shit
-- **Linux:** download the build from the itch page and run `type-shit.x86_64`
+- **play in browser:** https://fbiopeningup.itch.io/type-shit
+- **linux:** grab the build from itch and run `type-shit.x86_64`
 
-## Controls
+## controls
 
 | Key | Action |
 | --- | --- |
-| `D` `F` `J` `K` | Lanes 1–4 (presets: `DFJK`, `AS;'`, `ZX,.`) |
-| `Esc` | Pause / resume |
-| `R` | Restart the song |
+| `D` `F` `J` `K` | hit notes in lanes 1–4 |
+| `Esc` | pause / resume |
+| `R` | restart song |
 
-Pick a station, choose Easy or Normal, press **Start Broadcast**.
+you can also switch between different keybind presets: `DFJK`, `AS;'` and `ZX,.`.
 
-## What it is
+pick a station, choose easy or normal and hit **Start Broadcast**.
 
-Four-lane rhythm game with tap and hold notes. Hits keep the signal clean; misses drag it into static, and the CRT overlay gets worse as the signal drops. When the signal hits zero the station goes **OFF AIR**.
+## what's in it
 
-- Five judgments: Marvelous, Perfect, Great, Good, Miss
-- Combo multiplier, weighted accuracy, per-song/per-difficulty best scores
-- Easy and Normal charts for three stations (120 / 140 / 157 BPM)
-- Settings: scroll speed, volumes, keybind presets, 8-tap latency calibration
-- Upload your own `wav` / `ogg` / `mp3` from the first card — charts are generated from the track's transients (Sensitivity and Minimum Gap control the density)
-- In-game chart editor (`F1`); saved charts appear in the station list
+- 4-lane rhythm gameplay with tap and hold notes
+- 5 judgments: Marvelous, Perfect, Great, Good and Miss
+- combo multiplier and weighted accuracy
+- 3 stations with different tracks (120 / 140 / 157 BPM)
+- easy and normal difficulties
+- local best scores saved per song and difficulty
+- CRT effects and static that get worse as your signal drops
+- scroll speed, volume and keybind settings
+- 8-tap latency calibration because timing can be weird depending on your setup
+- upload your own `.wav`, `.ogg` or `.mp3` and generate charts from the audio
+- built-in chart editor (`F1`) so you can make and save your own charts
 
-## Built with
+the custom song thing uses audio transients to generate notes. you can tweak the sensitivity and minimum gap to change how dense the chart gets.
 
-Godot 4.8 (GDScript). Music: bundled loops. Made for a game jam.
+## built with
+
+Godot 4.8 and GDScript.
+
+music is made up of bundled loops. the rest is me trying to make a rhythm game feel like tuning into some random pirate radio station.
 
 ## AI usage
 
-AI assistance was used for:
-
-- **File upload** — the web/desktop audio file picker in Godot (browser file handling and stream loading)
-- **Music and charting** — beatmap generation from audio, BPM detection and grid snapping, and the chart files for the bundled tracks
-- **Settings menu** — the settings panel and its controls (volumes, scroll speed, keybinds, calibration)
+- helping with the audio upload and file loading stuff for browser and desktop
+- figuring out some of the BPM detection and beat snapping logic
+- a bit of help with the settings menu and latency calibration

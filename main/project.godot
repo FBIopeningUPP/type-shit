@@ -14,6 +14,7 @@ config/name="type-shit"
 run/main_scene="uid://c4maq3ncc7mlq"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://icon.svg"
+config/tags=PackedStringArray("taiyakisubmited")
 
 [autoload]
 
