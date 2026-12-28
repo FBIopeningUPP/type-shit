@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://b44rvb6t56jpd" path="res://scripts/dial.gd" id="1_dial"]
 [ext_resource type="FontFile" uid="uid://br8c5r17e18vo" path="res://assets/fonts/EBGaramond-Bold.ttf" id="2_bold"]
 [ext_resource type="Script" uid="uid://byr844obkgb17" path="res://scripts/top_bar.gd" id="3_topbar"]
+[ext_resource type="Texture2D" path="res://assets/radiostickers/antenna.png" id="4_antenna"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_badge"]
 content_margin_left = 10.0
@@ -14,6 +15,17 @@ corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_antenna"]
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(0.95686275, 0.92156863, 0.8509804, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
 
 [node name="TopBar" type="PanelContainer" unique_id=1065217941]
 custom_minimum_size = Vector2(0, 76)
@@ -32,6 +44,18 @@ layout_mode = 2
 theme_override_fonts/font = ExtResource("2_bold")
 theme_override_font_sizes/font_size = 28
 text = "type-shit"
+
+[node name="AntennaBadge" type="PanelContainer" parent="HBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_antenna")
+
+[node name="Antenna" type="TextureRect" parent="HBoxContainer/AntennaBadge"]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+texture = ExtResource("4_antenna")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="StatusBadge" type="PanelContainer" parent="HBoxContainer" unique_id=2016881320]
 unique_name_in_owner = true

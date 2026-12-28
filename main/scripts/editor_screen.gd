@@ -6,7 +6,7 @@ const LANE_COUNT := 4
 const LANE_COLORS := [Color("#3b82f6"), Color("#14b8a6"), Color("#f59e0b"), Color("#ec4899")]
 const SNAPS := [1, 2, 3, 4, 8]
 
-@onready var timeline: Control = %TimeLine
+@onready var timeline: Control = %Timeline
 @onready var time_label: Label = %TimeLabel
 @onready var song_label: Label = %SongLabel
 @onready var snap_option: OptionButton = %SnapOption

@@ -1,5 +1,7 @@
 extends Control
 
+const LABEL_FONT := preload("res://assets/fonts/EBGaramond-Bold.ttf")
+
 signal note_judged(judgment: String, lane: int, offset_ms: float)
 signal hold_tick
 signal hold_broken(lane: int)
@@ -30,30 +32,23 @@ var _live_state := {"lane": 0, "dir": 1, "mode": 0, "count": 0}
 var _hit_flash: Array[float] = [0, 0, 0, 0]
 var _miss_shake: Array[float] = [0, 0, 0, 0]
 var _next_hold_tick: Dictionary = {}
-var _key_labels: Array[String] = ["D", "F", "J", "K"]
 var _bursts: Array = []
+const KEYCAP_TEX := [
+	preload("res://assets/notes/note_0.png"),
+	preload("res://assets/notes/note_1.png"),
+	preload("res://assets/notes/note_2.png"),
+	preload("res://assets/notes/note_3.png"),
+]
 const BURST_COLOR := {
-	"marvelous": Color("#f559e0"),
-	"perfect": Color("#f4ebd9"),
-	"great": Color("#14b8a6"),
-	"good": Color("#3b82f6"),
+	"marvelous": Color("#d99a2b"),
+	"perfect": Color("#e2709b"),
+	"great": Color("#4b8fd6"),
+	"good": Color("#3fa77a"),
 }
 func _ready() -> void:
 	scroll_speed = GameState.scroll_speed
 	lane_width = size.x / LANE_COUNT
-	for i in range(LANE_COUNT):
-		_key_labels[i] = _key_label_for("lane_" + str(i))
 	queue_redraw()
-
-func _key_label_for(action: String) -> String:
-	for ev in InputMap.action_get_events(action):
-		if ev is InputEventKey:
-			var code: int = ev.physical_keycode if ev.physical_keycode != 0 else ev.keycode
-			if code >= 32 and code < 127:
-				return String.chr(code).to_upper()
-			var label := OS.get_keycode_string(code)
-			return label if label.length() <= 3 else label.substr(0, 3)
-	return "?"
 
 func load_notes(notes: Array) -> void:
 	clear_notes()
@@ -139,7 +134,7 @@ func spawn_live_onset(target_time: float, is_heavy: bool) -> void:
 		_spawn_note(n)
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.06, 0.06, 0.08, 0.92))
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.996, 0.984, 0.956, 1))
 	if Conductor._spectrum and Conductor.is_playing:
 		var bar_count := 12
 		var bar_w := size.x / float(bar_count)
@@ -149,12 +144,12 @@ func _draw() -> void:
 			var mag := clampf(Conductor._spectrum.get_magnitude_for_frequency_range(f_low, f_high).length() * 6, 0, 1)
 			var bar_h := mag * 90
 			var bar_rect := Rect2(b * bar_w + 4, size.y - bar_h, bar_w - 8, bar_h)
-			draw_rect(bar_rect, Color(0.96, 0.62, 0.04, 0.25))
+			draw_rect(bar_rect, Color(0.56, 0.83, 0.72, 0.45))
 	for i in range(1, LANE_COUNT):
 		var x := i * lane_width
-		draw_line(Vector2(x, 0), Vector2(x, size.y), Color(1, 1, 1, 0.12), 2)
+		draw_line(Vector2(x, 0), Vector2(x, size.y), Color(0.17, 0.15, 0.13, 0.16), 2)
 	
-	draw_line(Vector2(0, receptor_y), Vector2(size.x, receptor_y), Color(1, 1, 1, 0.75), 3)
+	draw_line(Vector2(0, receptor_y), Vector2(size.x, receptor_y), Color(0.17, 0.15, 0.13, 0.55), 3)
 	if Conductor.is_playing and Conductor.sec_per_beat > 0:
 		var song_time := _draw_time()
 		var first_beat := int(floor(song_time / Conductor.sec_per_beat))
@@ -162,45 +157,46 @@ func _draw() -> void:
 			var beat_time := b * Conductor.sec_per_beat
 			var by := receptor_y - ((beat_time - song_time) * scroll_speed)
 			if by >= 0 and by <= size.y:
-				var col := Color(1, 1, 1, 0.22) if b % 4 == 0 else Color(1, 1, 1, 0.07)
+				var col := Color(0.17, 0.15, 0.13, 0.16) if b % 4 == 0 else Color(0.17, 0.15, 0.13, 0.06)
 				draw_line(Vector2(0, by), Vector2(size.x, by), col, 2 if b % 4 == 0 else 1)
 	
-	var font := ThemeDB.fallback_font
+	var font := LABEL_FONT
 	for i in range(LANE_COUNT):
 		var pressed := Input.is_action_pressed("lane_" + str(i))
 		var y_off := 4 if pressed else 0
 		var x_shake := sin(_miss_shake[i] * PI * 6.0) * 6.0 * _miss_shake[i] if _miss_shake[i] > 0.0 else 0.0
-		var pad_rect := Rect2(i * lane_width + 10 + x_shake, receptor_y + 18 + y_off, lane_width - 20, 56)
-		var pad_col := Color(0.96, 0.62, 0.04, 0.9) if pressed else Color(0.14, 0.14, 0.18, 0.95)
-		draw_rect(pad_rect, pad_col)
-		draw_rect(pad_rect, Color(1, 1, 1, 0.35), false, 2)
-		draw_string(font, pad_rect.position + Vector2(pad_rect.size.x * 0.5 - 9, 36), _key_labels[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color.WHITE)
+		var pad_w := lane_width - 26
+		var pad_h := pad_w * 0.78
+		var pad_rect := Rect2(i * lane_width + (lane_width - pad_w) * 0.5 + x_shake, receptor_y + 22 + y_off, pad_w, pad_h)
+		var pad_tint := Color(1, 1, 1, 1) if pressed else Color(1, 1, 1, 0.78)
+		draw_texture_rect(KEYCAP_TEX[i % KEYCAP_TEX.size()], pad_rect, false, pad_tint)
 		if _hit_flash[i] > 0.0:
-			var flash_rect := Rect2(i * lane_width + 6, receptor_y - 14, lane_width - 12, 28)
-			draw_rect(flash_rect, Color(1.0, 0.9, 0.5, _hit_flash[i] * 0.65))
+			var flash_rect := Rect2(i * lane_width + 10, receptor_y - 16, lane_width - 20, 32)
+			draw_rect(flash_rect, Color(1.0, 0.82, 0.35, _hit_flash[i] * 0.55))
 		if _miss_shake[i] > 0.0:
 			var miss_rect := Rect2(i * lane_width, 0, lane_width, size.y)
-			draw_rect(miss_rect, Color(1.0, 0.15, 0.15, _miss_shake[i] * 0.25))
+			draw_rect(miss_rect, Color(0.91, 0.35, 0.31, _miss_shake[i] * 0.18))
 	
 	for i in range(LANE_COUNT):
 		if lane_alpha[i] > 0:
 			var rect := Rect2(i * lane_width, 0, lane_width, size.y)
-			draw_rect(rect, Color(1, .35, .35, lane_alpha[i]))
+			draw_rect(rect, Color(1.0, 0.68, 0.5, lane_alpha[i] * 0.8))
 	
 	for b in _bursts:
 		var t: float = b["age"] / 0.22
 		var cx: float = float(b["lane"]) * lane_width + lane_width * 0.5
 		var col: Color = b["color"]
 		col.a = 1 - t
-		draw_arc(Vector2(cx, receptor_y), 14 + t * 334, 0, TAU, 24, col, 3 * (1 - t))
+		draw_arc(Vector2(cx, receptor_y), 14 + t * 44, 0, TAU, 24, col, 4 * (1 - t))
 	
 	if Conductor.is_playing and _judge_time() < 0.0:
-		draw_string(font, Vector2(0, receptor_y * 0.45), "TUNING...", HORIZONTAL_ALIGNMENT_CENTER, size.x, 32, Color(0.96, 0.62, 0.04, 0.9))
+		draw_string(font, Vector2(0, receptor_y * 0.34), "TUNING...", HORIZONTAL_ALIGNMENT_CENTER, size.x, 32, Color(0.17, 0.15, 0.13, 0.85))
 	
 	if Conductor.is_playing and Conductor.song_position < 0:
 		var secs_left := int(ceil(-Conductor.song_position))
-		draw_string(font, Vector2(size.x * 0.5 - 12, receptor_y * 0.42), str(secs_left), HORIZONTAL_ALIGNMENT_LEFT, -1, 48, Color("#f59e0b"))
-		draw_string(font, Vector2(size.x * 0.5 - 88, receptor_y * 0.50), "KEYS: D F J K", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("#f4ebd9"))
+		draw_string(font, Vector2(size.x * 0.5 - 12, receptor_y * 0.42), str(secs_left), HORIZONTAL_ALIGNMENT_LEFT, -1, 48, Color("#c9782b"))
+	draw_rect(Rect2(Vector2.ZERO, size), Color("#1a1816"), false, 3.0)
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not Conductor.is_playing:
 		return

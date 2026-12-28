@@ -19,9 +19,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/margin_left = 32
-theme_override_constants/margin_top = 24
+theme_override_constants/margin_top = 20
 theme_override_constants/margin_right = 32
-theme_override_constants/margin_bottom = 24
+theme_override_constants/margin_bottom = 20
 
 [node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer" unique_id=1874456038]
 layout_mode = 2
@@ -35,50 +35,91 @@ layout_mode = 2
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="BtnLoadAudio" type="Button" parent="MarginContainer/HBoxContainer/Left/VBoxContainer" unique_id=1663353924]
+[node name="AudioSection" type="VBoxContainer" parent="MarginContainer/HBoxContainer/Left/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="AudioTitle" type="Label" parent="MarginContainer/HBoxContainer/Left/VBoxContainer/AudioSection"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "AUDIO & PLAYBACK"
+
+[node name="BtnLoadAudio" type="Button" parent="MarginContainer/HBoxContainer/Left/VBoxContainer/AudioSection" unique_id=1663353924]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Load Audio..."
 
-[node name="SongLabel" type="Label" parent="MarginContainer/HBoxContainer/Left/VBoxContainer" unique_id=1302418270]
+[node name="SongLabel" type="Label" parent="MarginContainer/HBoxContainer/Left/VBoxContainer/AudioSection" unique_id=1302418270]
 unique_name_in_owner = true
 layout_mode = 2
 text = "No audio loaded"
 
-[node name="PlayBtn" type="Button" parent="MarginContainer/HBoxContainer/Left/VBoxContainer" unique_id=1603820892]
+[node name="PlayRow" type="HBoxContainer" parent="MarginContainer/HBoxContainer/Left/VBoxContainer/AudioSection"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PlayBtn" type="Button" parent="MarginContainer/HBoxContainer/Left/VBoxContainer/AudioSection/PlayRow" unique_id=1603820892]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 text = "Play / Pause (Space)"
 
-[node name="TimeLabel" type="Label" parent="MarginContainer/HBoxContainer/Left/VBoxContainer" unique_id=132189583]
+[node name="TimeLabel" type="Label" parent="MarginContainer/HBoxContainer/Left/VBoxContainer/AudioSection/PlayRow" unique_id=132189583]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 0)
 layout_mode = 2
 text = "0:00.00"
+horizontal_alignment = 2
+vertical_alignment = 1
 
-[node name="SnapOption" type="OptionButton" parent="MarginContainer/HBoxContainer/Left/VBoxContainer" unique_id=872472883]
+[node name="SnapOption" type="OptionButton" parent="MarginContainer/HBoxContainer/Left/VBoxContainer/AudioSection" unique_id=872472883]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="TitleEdit" type="LineEdit" parent="MarginContainer/HBoxContainer/Left/VBoxContainer" unique_id=699734181]
+[node name="Sep1" type="HSeparator" parent="MarginContainer/HBoxContainer/Left/VBoxContainer"]
+layout_mode = 2
+
+[node name="MetadataSection" type="VBoxContainer" parent="MarginContainer/HBoxContainer/Left/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="MetadataTitle" type="Label" parent="MarginContainer/HBoxContainer/Left/VBoxContainer/MetadataSection"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "METADATA"
+
+[node name="TitleEdit" type="LineEdit" parent="MarginContainer/HBoxContainer/Left/VBoxContainer/MetadataSection" unique_id=699734181]
 unique_name_in_owner = true
 layout_mode = 2
 placeholder_text = "Title"
 
-[node name="ArtistEdit" type="LineEdit" parent="MarginContainer/HBoxContainer/Left/VBoxContainer" unique_id=1162212841]
+[node name="ArtistEdit" type="LineEdit" parent="MarginContainer/HBoxContainer/Left/VBoxContainer/MetadataSection" unique_id=1162212841]
 unique_name_in_owner = true
 layout_mode = 2
 placeholder_text = "Artist"
 
-[node name="SongIdEdit" type="LineEdit" parent="MarginContainer/HBoxContainer/Left/VBoxContainer" unique_id=855384804]
+[node name="SongIdEdit" type="LineEdit" parent="MarginContainer/HBoxContainer/Left/VBoxContainer/MetadataSection" unique_id=855384804]
 unique_name_in_owner = true
 layout_mode = 2
 placeholder_text = "Song ID"
 
-[node name="BpmRow" type="HBoxContainer" parent="MarginContainer/HBoxContainer/Left/VBoxContainer" unique_id=509312709]
+[node name="Sep2" type="HSeparator" parent="MarginContainer/HBoxContainer/Left/VBoxContainer"]
+layout_mode = 2
+
+[node name="TimingSection" type="VBoxContainer" parent="MarginContainer/HBoxContainer/Left/VBoxContainer"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="BpmSpin" type="SpinBox" parent="MarginContainer/HBoxContainer/Left/VBoxContainer/BpmRow" unique_id=1931554326]
+[node name="TimingTitle" type="Label" parent="MarginContainer/HBoxContainer/Left/VBoxContainer/TimingSection"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "TIMING"
+
+[node name="BpmRow" type="HBoxContainer" parent="MarginContainer/HBoxContainer/Left/VBoxContainer/TimingSection" unique_id=509312709]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="BpmSpin" type="SpinBox" parent="MarginContainer/HBoxContainer/Left/VBoxContainer/TimingSection/BpmRow" unique_id=1931554326]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -87,62 +128,85 @@ max_value = 300.0
 step = 0.5
 value = 120.0
 
-[node name="BtnTapBpm" type="Button" parent="MarginContainer/HBoxContainer/Left/VBoxContainer/BpmRow" unique_id=1579671070]
+[node name="BtnTapBpm" type="Button" parent="MarginContainer/HBoxContainer/Left/VBoxContainer/TimingSection/BpmRow" unique_id=1579671070]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Tap BPM (8)"
 
-[node name="OffsetLabel" type="Label" parent="MarginContainer/HBoxContainer/Left/VBoxContainer" unique_id=886682587]
+[node name="OffsetLabel" type="Label" parent="MarginContainer/HBoxContainer/Left/VBoxContainer/TimingSection" unique_id=886682587]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Offset: 0 ms"
 
-[node name="OffsetSlider" type="HSlider" parent="MarginContainer/HBoxContainer/Left/VBoxContainer" unique_id=1681668977]
+[node name="OffsetSlider" type="HSlider" parent="MarginContainer/HBoxContainer/Left/VBoxContainer/TimingSection" unique_id=1681668977]
 unique_name_in_owner = true
 layout_mode = 2
 min_value = -500.0
 max_value = 500.0
 step = 5.0
 
-[node name="OffsetRow" type="HBoxContainer" parent="MarginContainer/HBoxContainer/Left/VBoxContainer" unique_id=372989237]
+[node name="OffsetRow" type="HBoxContainer" parent="MarginContainer/HBoxContainer/Left/VBoxContainer/TimingSection" unique_id=372989237]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="BtnOffsetMinus" type="Button" parent="MarginContainer/HBoxContainer/Left/VBoxContainer/OffsetRow" unique_id=130569155]
+[node name="BtnOffsetMinus" type="Button" parent="MarginContainer/HBoxContainer/Left/VBoxContainer/TimingSection/OffsetRow" unique_id=130569155]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "-10 ms"
 
-[node name="BtnOffsetPlus" type="Button" parent="MarginContainer/HBoxContainer/Left/VBoxContainer/OffsetRow" unique_id=2093544303]
+[node name="BtnOffsetPlus" type="Button" parent="MarginContainer/HBoxContainer/Left/VBoxContainer/TimingSection/OffsetRow" unique_id=2093544303]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "+10 ms"
 
-[node name="BtnSnapOnsets" type="Button" parent="MarginContainer/HBoxContainer/Left/VBoxContainer" unique_id=2103993654]
+[node name="BtnSnapOnsets" type="Button" parent="MarginContainer/HBoxContainer/Left/VBoxContainer/TimingSection" unique_id=2103993654]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Snap Onsets to Grid"
 
-[node name="BtnReload" type="Button" parent="MarginContainer/HBoxContainer/Left/VBoxContainer" unique_id=18705874]
+[node name="Spacer" type="Control" parent="MarginContainer/HBoxContainer/Left/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Sep3" type="HSeparator" parent="MarginContainer/HBoxContainer/Left/VBoxContainer"]
+layout_mode = 2
+
+[node name="ActionsSection" type="VBoxContainer" parent="MarginContainer/HBoxContainer/Left/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SaveRow" type="HBoxContainer" parent="MarginContainer/HBoxContainer/Left/VBoxContainer/ActionsSection"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="BtnReload" type="Button" parent="MarginContainer/HBoxContainer/Left/VBoxContainer/ActionsSection/SaveRow" unique_id=18705874]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 text = "Reload"
 
-[node name="BtnSave" type="Button" parent="MarginContainer/HBoxContainer/Left/VBoxContainer" unique_id=639732342]
+[node name="BtnSave" type="Button" parent="MarginContainer/HBoxContainer/Left/VBoxContainer/ActionsSection/SaveRow" unique_id=639732342]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Save Chart (Ctrl+S)"
+size_flags_horizontal = 3
+text = "Save (Ctrl+S)"
 
-[node name="BtnTestPlay" type="Button" parent="MarginContainer/HBoxContainer/Left/VBoxContainer" unique_id=1070760645]
+[node name="BottomRow" type="HBoxContainer" parent="MarginContainer/HBoxContainer/Left/VBoxContainer/ActionsSection"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="BtnTestPlay" type="Button" parent="MarginContainer/HBoxContainer/Left/VBoxContainer/ActionsSection/BottomRow" unique_id=1070760645]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 text = "Test Play"
 
-[node name="BtnBack" type="Button" parent="MarginContainer/HBoxContainer/Left/VBoxContainer" unique_id=139934230]
+[node name="BtnBack" type="Button" parent="MarginContainer/HBoxContainer/Left/VBoxContainer/ActionsSection/BottomRow" unique_id=139934230]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 text = "Back to Tune"
 
 [node name="Center" type="Control" parent="MarginContainer/HBoxContainer" unique_id=243668402]

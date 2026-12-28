@@ -20,49 +20,69 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 80
-theme_override_constants/margin_top = 60
-theme_override_constants/margin_right = 80
-theme_override_constants/margin_bottom = 60
+theme_override_constants/margin_left = 64
+theme_override_constants/margin_top = 36
+theme_override_constants/margin_right = 64
+theme_override_constants/margin_bottom = 36
 
 [node name="RootVBox" type="VBoxContainer" parent="MarginContainer" unique_id=141601881]
 layout_mode = 2
-theme_override_constants/separation = 32
+theme_override_constants/separation = 20
 
 [node name="Header" type="HBoxContainer" parent="MarginContainer/RootVBox" unique_id=108266649]
 layout_mode = 2
+alignment = 1
 
 [node name="Title" type="Label" parent="MarginContainer/RootVBox/Header" unique_id=1636119226]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_fonts/font = ExtResource("3_bold")
-theme_override_font_sizes/font_size = 64
+theme_override_font_sizes/font_size = 56
 text = "type-shit"
 
 [node name="BestScoreLabel" type="Label" parent="MarginContainer/RootVBox/Header" unique_id=675008305]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_vertical = 4
 text = "BEST: —"
 horizontal_alignment = 2
 
 [node name="Dial" type="Control" parent="MarginContainer/RootVBox" unique_id=353558473]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 110)
+custom_minimum_size = Vector2(0, 96)
 layout_mode = 2
 script = ExtResource("1_p062e")
 
 [node name="BodyHBox" type="HBoxContainer" parent="MarginContainer/RootVBox" unique_id=349061154]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 40
+theme_override_constants/separation = 32
 
-[node name="Cards" type="VBoxContainer" parent="MarginContainer/RootVBox/BodyHBox" unique_id=1981073526]
-unique_name_in_owner = true
+[node name="StationsPanel" type="PanelContainer" parent="MarginContainer/RootVBox/BodyHBox"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 16
+size_flags_vertical = 3
 
-[node name="CardUpload" type="Button" parent="MarginContainer/RootVBox/BodyHBox/Cards" unique_id=1726855372]
+[node name="StationsVBox" type="VBoxContainer" parent="MarginContainer/RootVBox/BodyHBox/StationsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="StationsTitle" type="Label" parent="MarginContainer/RootVBox/BodyHBox/StationsPanel/StationsVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.16862745, 0.14901961, 0.13333333, 0.7)
+theme_override_font_sizes/font_size = 18
+text = "STATIONS"
+
+[node name="HSeparator" type="HSeparator" parent="MarginContainer/RootVBox/BodyHBox/StationsPanel/StationsVBox"]
+layout_mode = 2
+
+[node name="Cards" type="VBoxContainer" parent="MarginContainer/RootVBox/BodyHBox/StationsPanel/StationsVBox" unique_id=1981073526]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="CardUpload" type="Button" parent="MarginContainer/RootVBox/BodyHBox/StationsPanel/StationsVBox/Cards" unique_id=1726855372]
 unique_name_in_owner = true
 layout_mode = 2
 text = "93.7 FM — Upload a Song"
@@ -70,39 +90,53 @@ text = "93.7 FM — Upload a Song"
 [node name="SetupPanel" type="PanelContainer" parent="MarginContainer/RootVBox/BodyHBox" unique_id=551699174]
 custom_minimum_size = Vector2(560, 0)
 layout_mode = 2
+size_flags_vertical = 3
 
 [node name="SetupVBox" type="VBoxContainer" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel" unique_id=7685648]
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 10
 
-[node name="SensitivityLabel" type="Label" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox" unique_id=97485012]
+[node name="SetupTitle" type="Label" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.16862745, 0.14901961, 0.13333333, 0.7)
+theme_override_font_sizes/font_size = 18
+text = "SETTINGS"
+
+[node name="Sep1" type="HSeparator" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox"]
+layout_mode = 2
+
+[node name="SlidersGrid" type="VBoxContainer" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SensitivityLabel" type="Label" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox/SlidersGrid" unique_id=97485012]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Sensitivity: 62%"
 
-[node name="SensitivitySlider" type="HSlider" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox" unique_id=1587144965]
+[node name="SensitivitySlider" type="HSlider" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox/SlidersGrid" unique_id=1587144965]
 unique_name_in_owner = true
 layout_mode = 2
 value = 62.0
 
-[node name="MinGapLabel" type="Label" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox" unique_id=1704203970]
+[node name="MinGapLabel" type="Label" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox/SlidersGrid" unique_id=1704203970]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Minimum gap: 120 ms"
 
-[node name="MinGapSlider" type="HSlider" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox" unique_id=1436633919]
+[node name="MinGapSlider" type="HSlider" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox/SlidersGrid" unique_id=1436633919]
 unique_name_in_owner = true
 layout_mode = 2
 min_value = 40.0
 max_value = 400.0
 value = 120.0
 
-[node name="ScrollSpeedLabel" type="Label" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox" unique_id=312385233]
+[node name="ScrollSpeedLabel" type="Label" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox/SlidersGrid" unique_id=312385233]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Scroll Speed: 650"
 
-[node name="ScrollSpeedSlider" type="HSlider" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox" unique_id=588151254]
+[node name="ScrollSpeedSlider" type="HSlider" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox/SlidersGrid" unique_id=588151254]
 unique_name_in_owner = true
 layout_mode = 2
 min_value = 450.0
@@ -110,25 +144,34 @@ max_value = 1200.0
 step = 25.0
 value = 650.0
 
-[node name="MusicVolLabel" type="Label" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox" unique_id=1065376737]
+[node name="MusicVolLabel" type="Label" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox/SlidersGrid" unique_id=1065376737]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Music Volume: 100%"
 
-[node name="MusicVolSlider" type="HSlider" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox" unique_id=301863313]
+[node name="MusicVolSlider" type="HSlider" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox/SlidersGrid" unique_id=301863313]
 unique_name_in_owner = true
 layout_mode = 2
 value = 100.0
 
-[node name="SfxVolLabel" type="Label" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox" unique_id=665625451]
+[node name="SfxVolLabel" type="Label" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox/SlidersGrid" unique_id=665625451]
 unique_name_in_owner = true
 layout_mode = 2
 text = "SFX Volume: 100%"
 
-[node name="SfxVolSlider" type="HSlider" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox" unique_id=1299125980]
+[node name="SfxVolSlider" type="HSlider" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox/SlidersGrid" unique_id=1299125980]
 unique_name_in_owner = true
 layout_mode = 2
 value = 100.0
+
+[node name="Sep2" type="HSeparator" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox"]
+layout_mode = 2
+
+[node name="DifficultyTitle" type="Label" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.16862745, 0.14901961, 0.13333333, 0.7)
+theme_override_font_sizes/font_size = 18
+text = "DIFFICULTY"
 
 [node name="DifficultyHBox" type="HBoxContainer" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox" unique_id=103193798]
 layout_mode = 2
@@ -137,26 +180,39 @@ theme_override_constants/separation = 12
 [node name="BtnDiffEasy" type="Button" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox/DifficultyHBox" unique_id=1402705634]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 text = "Easy"
 
 [node name="BtnDiffNormal" type="Button" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox/DifficultyHBox" unique_id=567842733]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 text = "Normal"
 
 [node name="BtnDiffHard" type="Button" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox/DifficultyHBox" unique_id=1784651636]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 text = "Hard"
 
-[node name="BtnStart" type="Button" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox" unique_id=813667225]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 64)
+[node name="Spacer" type="Control" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox"]
 layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ActionsRow" type="HBoxContainer" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="BtnStart" type="Button" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox/ActionsRow" unique_id=813667225]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+size_flags_horizontal = 3
 text = "Start Broadcast"
 
-[node name="BtnEditor" type="Button" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox" unique_id=1734939113]
+[node name="BtnEditor" type="Button" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox/ActionsRow" unique_id=1734939113]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 60)
 layout_mode = 2
 text = "Chart Editor"
 

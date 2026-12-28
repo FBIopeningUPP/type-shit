@@ -10,6 +10,14 @@ const JUDGMENT_POINTS := {
 
 const DIFF_RANK := {"Easy": 0, "Normal": 1, "Hard": 2, "Expert": 3}
 
+const JUDGMENT_COLORS := {
+	"marvelous": Color("#c98a1e"),
+	"perfect": Color("#d9598c"),
+	"great": Color("#3f86d1"),
+	"good": Color("#2f9a70"),
+	"miss": Color("#d1433a"),
+}
+
 const JUDGMENT_WEIGHT := {
 	"marvelous": 1,
 	"perfect": 1,
@@ -175,6 +183,7 @@ func _on_note_judged(judgement: String, lane: int, offset_ms: float = 0) -> void
 	if judgement in ["great", "good"] and absf(offset_ms) >= 5:
 		timing_tag = "\nEARLY (%dms)" % int(offset_ms) if offset_ms < 0 else "\nLATE (+%dms)" % int(offset_ms)
 	judgment_label.text = judgement.to_upper() + timing_tag
+	judgment_label.add_theme_color_override("font_color", JUDGMENT_COLORS.get(judgement, Color("#2b2622")))
 	judgment_label.modulate.a = 1.0
 	judgment_label.scale = Vector2(1.2, 1.2)
 	if _judgment_tween:
@@ -213,7 +222,7 @@ func _on_hold_broken(_lane: int) -> void:
 		_on_song_finished()
 
 func _update_hud() -> void:
-	score_label.text = "SCORE: %d\nCOMBO: %d\nACC: %.2f%%" % [
+	score_label.text = "SCORE\n%d\n\nCOMBO\n%d\n\nACCURACY\n%.2f%%" % [
 		GameState.score,
 		combo,
 		GameState.accuracy,

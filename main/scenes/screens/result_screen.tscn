@@ -2,6 +2,39 @@
 
 [ext_resource type="Script" uid="uid://4yyjaag2ubwy" path="res://scripts/results_screen.gd" id="1_results"]
 [ext_resource type="FontFile" uid="uid://br8c5r17e18vo" path="res://assets/fonts/EBGaramond-Bold.ttf" id="2_bold"]
+[ext_resource type="Texture2D" uid="uid://y4yqqqxnl1q5" path="res://assets/radiostickers/casette.png" id="3_cassette"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_record"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0.96862745, 0.8627451, 0.43529412, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.10196078, 0.09411765, 0.08627451, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fail"]
+content_margin_left = 20.0
+content_margin_top = 10.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+bg_color = Color(0.8784314, 0.30980393, 0.26666668, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.10196078, 0.09411765, 0.08627451, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
 
 [node name="ResultScreen" type="Control" unique_id=1144537597]
 layout_mode = 3
@@ -20,44 +53,135 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="PanelContainer" type="PanelContainer" parent="CenterContainer" unique_id=1320835466]
-custom_minimum_size = Vector2(600, 0)
+[node name="CardAnchor" type="Control" parent="CenterContainer"]
+custom_minimum_size = Vector2(780, 580)
 layout_mode = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer" unique_id=545103240]
-layout_mode = 2
-theme_override_constants/separation = 24
+[node name="PanelContainer" type="PanelContainer" parent="CenterContainer/CardAnchor" unique_id=1320835466]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
-[node name="GradeLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=1045734325]
+[node name="CardVBox" type="VBoxContainer" parent="CenterContainer/CardAnchor/PanelContainer" unique_id=545103240]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="HeaderLabel" type="Label" parent="CenterContainer/CardAnchor/PanelContainer/CardVBox" unique_id=1877925898]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "ON AIR · FM 93.7"
+horizontal_alignment = 1
+
+[node name="SongTitle" type="Label" parent="CenterContainer/CardAnchor/PanelContainer/CardVBox" unique_id=2126960009]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_fonts/font = ExtResource("2_bold")
-theme_override_font_sizes/font_size = 96
-text = "S"
+theme_override_font_sizes/font_size = 40
+text = "Song Title"
 horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="StatsLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=1894486507]
+[node name="RecordBadge" type="PanelContainer" parent="CenterContainer/CardAnchor/PanelContainer/CardVBox" unique_id=1516765582]
 unique_name_in_owner = true
+visible = false
 layout_mode = 2
-text = "Score: 0
-Max Combo: 0
-Accuracy: 100%"
+size_flags_horizontal = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_record")
+
+[node name="Label" type="Label" parent="CenterContainer/CardAnchor/PanelContainer/CardVBox/RecordBadge" unique_id=485246637]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "★ NEW RECORD!"
 horizontal_alignment = 1
 
-[node name="HBoxContainer" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=371537903]
+[node name="StampRow" type="HBoxContainer" parent="CenterContainer/CardAnchor/PanelContainer/CardVBox" unique_id=509067030]
 layout_mode = 2
-theme_override_constants/separation = 16
+size_flags_vertical = 3
+theme_override_constants/separation = 12
 alignment = 1
 
-[node name="BtnAgain" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/HBoxContainer" unique_id=102810588]
+[node name="GradeStamp" type="TextureRect" parent="CenterContainer/CardAnchor/PanelContainer/CardVBox/StampRow" unique_id=2012507776]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(190, 190)
+layout_mode = 2
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="GradeStampDouble" type="TextureRect" parent="CenterContainer/CardAnchor/PanelContainer/CardVBox/StampRow" unique_id=1088925544]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(170, 170)
+layout_mode = 2
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="FailStamp" type="PanelContainer" parent="CenterContainer/CardAnchor/PanelContainer/CardVBox/StampRow" unique_id=1553496797]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_fail")
+
+[node name="Label" type="Label" parent="CenterContainer/CardAnchor/PanelContainer/CardVBox/StampRow/FailStamp" unique_id=234567459]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9843137, 0.972549, 0.9372549, 1)
+theme_override_fonts/font = ExtResource("2_bold")
+theme_override_font_sizes/font_size = 44
+text = "OFF AIR"
+horizontal_alignment = 1
+
+[node name="StatsRow" type="HBoxContainer" parent="CenterContainer/CardAnchor/PanelContainer/CardVBox" unique_id=748532274]
+layout_mode = 2
+theme_override_constants/separation = 48
+alignment = 1
+
+[node name="StatsLabel" type="Label" parent="CenterContainer/CardAnchor/PanelContainer/CardVBox/StatsRow" unique_id=1752471784]
+unique_name_in_owner = true
+layout_mode = 2
+text = "SCORE: 0
+MAX COMBO: 0
+ACCURACY: 100.00%
+SIGNAL: 100%"
+
+[node name="JudgmentsLabel" type="Label" parent="CenterContainer/CardAnchor/PanelContainer/CardVBox/StatsRow" unique_id=965473041]
+unique_name_in_owner = true
+layout_mode = 2
+text = "MARVELOUS: 0
+PERFECT: 0
+GREAT: 0
+GOOD: 0
+MISS: 0"
+
+[node name="ButtonsRow" type="HBoxContainer" parent="CenterContainer/CardAnchor/PanelContainer/CardVBox" unique_id=547130427]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="BtnAgain" type="Button" parent="CenterContainer/CardAnchor/PanelContainer/CardVBox/ButtonsRow" unique_id=992930741]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Play Again"
 
-[node name="BtnNew" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/HBoxContainer" unique_id=643162724]
+[node name="BtnNew" type="Button" parent="CenterContainer/CardAnchor/PanelContainer/CardVBox/ButtonsRow" unique_id=107596211]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "New Tune"
+
+[node name="CassetteSticker" type="TextureRect" parent="CenterContainer/CardAnchor" unique_id=698774660]
+layout_mode = 0
+offset_left = 640.0
+offset_top = -56.0
+offset_right = 850.0
+offset_bottom = 84.0
+rotation = 0.14
+pivot_offset = Vector2(105, 70)
+mouse_filter = 2
+texture = ExtResource("3_cassette")
+expand_mode = 1
+stretch_mode = 5

@@ -21,9 +21,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/margin_left = 60
-theme_override_constants/margin_top = 40
+theme_override_constants/margin_top = 16
 theme_override_constants/margin_right = 60
-theme_override_constants/margin_bottom = 40
+theme_override_constants/margin_bottom = 16
 
 [node name="Columns" type="HBoxContainer" parent="MarginContainer" unique_id=1593317465]
 layout_mode = 2
@@ -36,37 +36,60 @@ size_flags_vertical = 4
 
 [node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/Columns/LeftPanel" unique_id=808437000]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 14
 
-[node name="StationFreqLabel" type="Label" parent="MarginContainer/Columns/LeftPanel/VBoxContainer" unique_id=755112260]
+[node name="StationInfo" type="VBoxContainer" parent="MarginContainer/Columns/LeftPanel/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="StationFreqLabel" type="Label" parent="MarginContainer/Columns/LeftPanel/VBoxContainer/StationInfo" unique_id=755112260]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_bold")
 theme_override_font_sizes/font_size = 48
 text = "FM 93.7"
 
-[node name="StationNameLabel" type="Label" parent="MarginContainer/Columns/LeftPanel/VBoxContainer" unique_id=88373175]
+[node name="StationNameLabel" type="Label" parent="MarginContainer/Columns/LeftPanel/VBoxContainer/StationInfo" unique_id=88373175]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Night Shift Pirate Signal"
 
-[node name="SongTitleLabel" type="Label" parent="MarginContainer/Columns/LeftPanel/VBoxContainer" unique_id=2010141339]
+[node name="SongTitleLabel" type="Label" parent="MarginContainer/Columns/LeftPanel/VBoxContainer/StationInfo" unique_id=2010141339]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_fonts/font = ExtResource("3_bold")
 text = "Demo Track"
 
-[node name="SongProgress" type="ProgressBar" parent="MarginContainer/Columns/LeftPanel/VBoxContainer" unique_id=629651602]
+[node name="HSeparator" type="HSeparator" parent="MarginContainer/Columns/LeftPanel/VBoxContainer"]
+layout_mode = 2
+
+[node name="Meters" type="VBoxContainer" parent="MarginContainer/Columns/LeftPanel/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ProgressTitle" type="Label" parent="MarginContainer/Columns/LeftPanel/VBoxContainer/Meters"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "PROGRESS"
+
+[node name="SongProgress" type="ProgressBar" parent="MarginContainer/Columns/LeftPanel/VBoxContainer/Meters" unique_id=629651602]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 18)
 layout_mode = 2
 show_percentage = false
 
-[node name="TimeLabel" type="Label" parent="MarginContainer/Columns/LeftPanel/VBoxContainer" unique_id=369150415]
+[node name="TimeLabel" type="Label" parent="MarginContainer/Columns/LeftPanel/VBoxContainer/Meters" unique_id=369150415]
 unique_name_in_owner = true
 layout_mode = 2
 text = "0:00 / 0:00"
+horizontal_alignment = 2
 
-[node name="SignalBar" type="ProgressBar" parent="MarginContainer/Columns/LeftPanel/VBoxContainer" unique_id=1465785884]
+[node name="SignalTitle" type="Label" parent="MarginContainer/Columns/LeftPanel/VBoxContainer/Meters"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "SIGNAL"
+
+[node name="SignalBar" type="ProgressBar" parent="MarginContainer/Columns/LeftPanel/VBoxContainer/Meters" unique_id=1465785884]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 18)
 layout_mode = 2
@@ -101,10 +124,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -200.0
-offset_top = 240.0
-offset_right = 200.0
-offset_bottom = 300.0
+offset_left = -220.0
+offset_top = 120.0
+offset_right = 220.0
+offset_bottom = 220.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_fonts/font = ExtResource("3_bold")
@@ -117,7 +140,19 @@ custom_minimum_size = Vector2(440, 0)
 layout_mode = 2
 size_flags_vertical = 4
 
-[node name="ScoreLabel" type="Label" parent="MarginContainer/Columns/RightPanel" unique_id=1535744008]
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/Columns/RightPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ScoreTitle" type="Label" parent="MarginContainer/Columns/RightPanel/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "LIVE STATS"
+
+[node name="HSeparator" type="HSeparator" parent="MarginContainer/Columns/RightPanel/VBoxContainer"]
+layout_mode = 2
+
+[node name="ScoreLabel" type="Label" parent="MarginContainer/Columns/RightPanel/VBoxContainer" unique_id=1535744008]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_bold")
@@ -137,30 +172,31 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="PauseOverlay" unique_id=1552374622]
+[node name="PauseMenu" type="VBoxContainer" parent="PauseOverlay" unique_id=1552374622]
+custom_minimum_size = Vector2(320, 0)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
 theme_override_constants/separation = 16
 
-[node name="PausedTitle" type="Label" parent="PauseOverlay/VBoxContainer" unique_id=1686268304]
+[node name="PausedTitle" type="Label" parent="PauseOverlay/PauseMenu" unique_id=1686268304]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_bold")
 theme_override_font_sizes/font_size = 48
 text = "PAUSED"
 horizontal_alignment = 1
 
-[node name="BtnResume" type="Button" parent="PauseOverlay/VBoxContainer" unique_id=761515092]
+[node name="BtnResume" type="Button" parent="PauseOverlay/PauseMenu" unique_id=761515092]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Resume"
 
-[node name="BtnRetry" type="Button" parent="PauseOverlay/VBoxContainer" unique_id=94791772]
+[node name="BtnRetry" type="Button" parent="PauseOverlay/PauseMenu" unique_id=94791772]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Retry"
 
-[node name="BtnQuit" type="Button" parent="PauseOverlay/VBoxContainer" unique_id=313782055]
+[node name="BtnQuit" type="Button" parent="PauseOverlay/PauseMenu" unique_id=313782055]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Quit"
