@@ -1,12 +1,12 @@
 # type-shit 🎧
 
-made a little pirate radio rhythm game.
+made a little rhythm game.
 
 the idea is pretty simple. tune into a station, start playing and try to keep the signal alive. hit your notes and everything stays clean. start missing and the signal gets worse, static kicks in and eventually you're just OFF AIR.
 
 has 4 lanes, tap and hold notes, a few different stations and some other stuff to mess around with.
 
-![gameplay](screenshot.png)
+![](image.png)
 
 - **play in browser:** https://fbiopeningup.itch.io/type-shit
 - **linux:** grab the build from itch and run `type-shit.x86_64`
