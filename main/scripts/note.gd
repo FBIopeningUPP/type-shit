@@ -1,16 +1,16 @@
 extends Control
 
 const LANE_COLORS := [
-	Color("#3b82f6"),
-	Color("#14b8a6"),
-	Color("#f59e0b"),
-	Color("#ec4899")
+	Color("#285d92"),
+	Color("#d32e1a"),
+	Color("#f1be22"),
+	Color("#42995b"),
 ]
 const NOTE_TEX := [
-	preload("res://assets/notes/note_0.png"),
-	preload("res://assets/notes/note_1.png"),
-	preload("res://assets/notes/note_2.png"),
-	preload("res://assets/notes/note_3.png"),
+	preload("res://assets/sprites/notes/note_0.png"),
+	preload("res://assets/sprites/notes/note_1.png"),
+	preload("res://assets/sprites/notes/note_2.png"),
+	preload("res://assets/sprites/notes/note_3.png"),
 ]
 
 var target_time: float = 0
@@ -37,8 +37,8 @@ func setup(p_time: float ,p_lane: int, p_duration: float, lane_width: float, scr
 	body.modulate = Color(1, 1, 1, 1)
 	hold_tail.color = Color(col.r, col.g, col.b, 0.55)
 	
-	var note_w := lane_width - 28
-	var note_h := note_w * 0.78
+	var note_w := lane_width - 20.0
+	var note_h := note_w
 	custom_minimum_size = Vector2(note_w, note_h)
 	size = custom_minimum_size
 	position.x = lane * lane_width + (lane_width - note_w) * 0.5

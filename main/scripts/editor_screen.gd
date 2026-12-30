@@ -3,7 +3,7 @@ extends Control
 signal change_screen(screen_name: String)
 
 const LANE_COUNT := 4
-const LANE_COLORS := [Color("#3b82f6"), Color("#14b8a6"), Color("#f59e0b"), Color("#ec4899")]
+const LANE_COLORS := [Color("#285d92"), Color("#d32e1a"), Color("#f1be22"), Color("#42995b")]
 const SNAPS := [1, 2, 3, 4, 8]
 
 @onready var timeline: Control = %Timeline
@@ -123,7 +123,7 @@ func _draw_timeline() -> void:
 	var w := timeline.size.x
 	var h := timeline.size.y
 	var lane_w := w / LANE_COUNT
-	timeline.draw_rect(Rect2(Vector2.ZERO, timeline.size), Color(.06, 0.06, .08, 0.95))
+	timeline.draw_rect(Rect2(Vector2.ZERO, timeline.size), Color("#1e2230"))
 	
 	var sec_per_beat := 60 / maxf(bpm, 1)
 	var step_sec := sec_per_beat / float(snap_div)
@@ -145,7 +145,8 @@ func _draw_timeline() -> void:
 	
 	for i in range(1, LANE_COUNT):
 		timeline.draw_line(Vector2(i * lane_w, 0), Vector2(i * lane_w, h), Color(1, 1, 1, 0.15), 2)
-	timeline.draw_line(Vector2(0, receptor_y), Vector2(w, receptor_y), Color("#f59e0b"), 3)
+	timeline.draw_line(Vector2(0, receptor_y), Vector2(w, receptor_y), Color("#ffcc00"), 3)
+	timeline.draw_rect(Rect2(Vector2.ZERO, timeline.size), Color("#1c9fd7"), false, 3.0)
 	
 	for n in notes:
 		var ny := receptor_y - (n.time - cursor_time) * scroll_speed

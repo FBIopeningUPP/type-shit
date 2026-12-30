@@ -1,5 +1,17 @@
 extends Control
 
+const PLAY_ICON := preload("res://assets/third_party/kenney/ui-pack/png/extra/default/icon_play_dark.png")
+const DIFF_DEPTH := {
+	"Easy": preload("res://assets/third_party/kenney/ui-pack/png/green/default/button_rectangle_depth_flat.png"),
+	"Normal": preload("res://assets/third_party/kenney/ui-pack/png/yellow/default/button_rectangle_depth_flat.png"),
+	"Hard": preload("res://assets/third_party/kenney/ui-pack/png/red/default/button_rectangle_depth_flat.png"),
+}
+const DIFF_FLAT := {
+	"Easy": preload("res://assets/third_party/kenney/ui-pack/png/green/default/button_rectangle_flat.png"),
+	"Normal": preload("res://assets/third_party/kenney/ui-pack/png/yellow/default/button_rectangle_flat.png"),
+	"Hard": preload("res://assets/third_party/kenney/ui-pack/png/red/default/button_rectangle_flat.png"),
+}
+
 signal change_screen(screen_name: String)
 
 @onready var dial: Control = %Dial
@@ -9,17 +21,20 @@ signal change_screen(screen_name: String)
 @onready var sensitivity_label: Label = %SensitivityLabel
 @onready var min_gap_slider: HSlider = %MinGapSlider
 @onready var min_gap_label: Label = %MinGapLabel
-@onready var btn_start: Button = %BtnStart
-@onready var best_score_label: Label = %BestScoreLabel
 @onready var scroll_speed_slider: HSlider = %ScrollSpeedSlider
 @onready var scroll_speed_label: Label = %ScrollSpeedLabel
 @onready var music_vol_slider: HSlider = %MusicVolSlider
 @onready var music_vol_label: Label = %MusicVolLabel
 @onready var sfx_vol_slider: HSlider = %SfxVolSlider
 @onready var sfx_vol_label: Label = %SfxVolLabel
+@onready var btn_start: Button = %BtnStart
+@onready var best_score_label: Label = %BestScoreLabel
 @onready var preview_player: AudioStreamPlayer = %PreviewPlayer
 var _web_cb: JavaScriptObject
 func _ready() -> void:
+	card_upload.set_meta("freq", 93.7)
+	card_upload.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	card_upload.add_theme_constant_override("icon_max_width", 20)
 	card_upload.pressed.connect(func():
 		_select_station(93.7, "Upload a song")
 		if OS.has_feature("web"):
@@ -34,23 +49,12 @@ func _ready() -> void:
 	_on_sensitivity_changed(sensitivity_slider.value)
 	_on_min_gap_changed(min_gap_slider.value)
 	
-	btn_start.pressed.connect(func():
-		GameState.save_settings()
-		change_screen.emit("game")
-	)
-	%BtnEditor.pressed.connect(func(): change_screen.emit("editor"))
-	
-	dial.set_frequency(GameState.selected_freq, false)
-	
-	file_dialog.file_selected.connect(_on_audio_file_selected)
-	
 	scroll_speed_slider.value = GameState.scroll_speed
 	music_vol_slider.value = GameState.music_volume
 	sfx_vol_slider.value = GameState.sfx_volume
 	scroll_speed_label.text = "Scroll Speed: %d px/s" % int(GameState.scroll_speed)
 	music_vol_label.text = "Music Volume: %d%%" % int(GameState.music_volume)
 	sfx_vol_label.text = "SFX Volume: %d%%" % int(GameState.sfx_volume)
-	
 	scroll_speed_slider.value_changed.connect(func(v: float):
 		GameState.scroll_speed = v
 		scroll_speed_label.text = "Scroll Speed: %d px/s" % int(v)
@@ -65,6 +69,17 @@ func _ready() -> void:
 		sfx_vol_label.text = "SFX Volume: %d%%" % int(v)
 		GameState.apply_audio_volume()
 	)
+	
+	btn_start.pressed.connect(func():
+		GameState.save_settings()
+		change_screen.emit("game")
+	)
+	%BtnEditor.pressed.connect(func(): change_screen.emit("editor"))
+	
+	dial.set_frequency(GameState.selected_freq, false)
+	
+	file_dialog.file_selected.connect(_on_audio_file_selected)
+	
 	%BtnDiffEasy.pressed.connect(func(): _set_difficulty("Easy"))
 	%BtnDiffNormal.pressed.connect(func(): _set_difficulty("Normal"))
 	%BtnDiffHard.pressed.connect(func(): _set_difficulty("Hard"))
@@ -82,7 +97,13 @@ func _select_station(freq: float, station_name: String) -> void:
 	GameState.selected_freq = freq
 	GameState.selected_station_name = station_name
 	dial.set_frequency(freq, true)
+	_update_station_icons()
 	Conductor.play_tune_sfx()
+
+func _update_station_icons() -> void:
+	for c in %Cards.get_children():
+		if c is Button:
+			c.icon = PLAY_ICON if is_equal_approx(float(c.get_meta("freq", -1.0)), GameState.selected_freq) else null
 	
 func _on_sensitivity_changed(val: float) -> void:
 	GameState.sensitivity = val
@@ -151,7 +172,27 @@ func _open_web_file_picker() -> void:
 func _update_diff_buttons() -> void:
 	var map := {"Easy": %BtnDiffEasy, "Normal": %BtnDiffNormal, "Hard": %BtnDiffHard}
 	for d in map.keys():
-		map[d].modulate = Color("#f59e0b") if d == GameState.selected_difficulty else Color.WHITE
+		var btn: Button = map[d]
+		var selected: bool = d == GameState.selected_difficulty
+		_skin_button(btn, DIFF_DEPTH[d] if selected else DIFF_FLAT[d], DIFF_FLAT[d])
+
+func _skin_button(btn: Button, raised: Texture2D, flat: Texture2D) -> void:
+	for state in ["normal", "hover"]:
+		btn.add_theme_stylebox_override(state, _texture_stylebox(raised, 16.0, 8.0, 14.0, 14.0))
+	btn.add_theme_stylebox_override("pressed", _texture_stylebox(flat, 16.0, 12.0, 10.0, 10.0))
+
+func _texture_stylebox(tex: Texture2D, ml: float, mt: float, mb: float, tmb: float = 10.0) -> StyleBoxTexture:
+	var sb := StyleBoxTexture.new()
+	sb.texture = tex
+	sb.texture_margin_left = 10.0
+	sb.texture_margin_top = 10.0
+	sb.texture_margin_right = 10.0
+	sb.texture_margin_bottom = tmb
+	sb.content_margin_left = ml
+	sb.content_margin_top = mt
+	sb.content_margin_right = ml
+	sb.content_margin_bottom = mb
+	return sb
 
 func _open_web_file_loaded(args: Array) -> void:
 	var file_name: String = str(args[0])
@@ -189,6 +230,11 @@ func _populate_chart_cards() -> void:
 			idx += 1
 			var btn := Button.new()
 			btn.text = "%.1f FM - %s (%d BPM)" % [freq, chart.get("title", file_name), int(chart.get("bpm", 120))]
+			btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			btn.custom_minimum_size = Vector2(0, 56)
+			btn.add_theme_font_size_override("font_size", 21)
+			btn.set_meta("freq", freq)
+			btn.add_theme_constant_override("icon_max_width", 20)
 			%Cards.add_child(btn)
 			btn.pressed.connect(func():
 				_select_station(freq, str(chart.get("artist", "type-shit")))

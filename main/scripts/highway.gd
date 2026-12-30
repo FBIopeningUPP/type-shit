@@ -34,16 +34,43 @@ var _miss_shake: Array[float] = [0, 0, 0, 0]
 var _next_hold_tick: Dictionary = {}
 var _bursts: Array = []
 const KEYCAP_TEX := [
-	preload("res://assets/notes/note_0.png"),
-	preload("res://assets/notes/note_1.png"),
-	preload("res://assets/notes/note_2.png"),
-	preload("res://assets/notes/note_3.png"),
+	preload("res://assets/sprites/notes/note_0.png"),
+	preload("res://assets/sprites/notes/note_1.png"),
+	preload("res://assets/sprites/notes/note_2.png"),
+	preload("res://assets/sprites/notes/note_3.png"),
 ]
+const KEY_PROMPT_TEX := {
+	"DFJK": [
+		preload("res://assets/third_party/kenney/input-prompts/keyboard-and-mouse/double/keyboard_d_outline.png"),
+		preload("res://assets/third_party/kenney/input-prompts/keyboard-and-mouse/double/keyboard_f_outline.png"),
+		preload("res://assets/third_party/kenney/input-prompts/keyboard-and-mouse/double/keyboard_j_outline.png"),
+		preload("res://assets/third_party/kenney/input-prompts/keyboard-and-mouse/double/keyboard_k_outline.png"),
+	],
+	"AS;'": [
+		preload("res://assets/third_party/kenney/input-prompts/keyboard-and-mouse/double/keyboard_a_outline.png"),
+		preload("res://assets/third_party/kenney/input-prompts/keyboard-and-mouse/double/keyboard_s_outline.png"),
+		preload("res://assets/third_party/kenney/input-prompts/keyboard-and-mouse/double/keyboard_semicolon_outline.png"),
+		preload("res://assets/third_party/kenney/input-prompts/keyboard-and-mouse/double/keyboard_apostrophe_outline.png"),
+	],
+	"ZX,.": [
+		preload("res://assets/third_party/kenney/input-prompts/keyboard-and-mouse/double/keyboard_z_outline.png"),
+		preload("res://assets/third_party/kenney/input-prompts/keyboard-and-mouse/double/keyboard_x_outline.png"),
+		preload("res://assets/third_party/kenney/input-prompts/keyboard-and-mouse/double/keyboard_comma_outline.png"),
+		preload("res://assets/third_party/kenney/input-prompts/keyboard-and-mouse/double/keyboard_period_outline.png"),
+	],
+}
+const LANE_COLORS := [
+	Color("#285d92"),
+	Color("#d32e1a"),
+	Color("#f1be22"),
+	Color("#42995b"),
+]
+const INK := Color(0.10196078, 0.09411765, 0.08627451, 1)
 const BURST_COLOR := {
-	"marvelous": Color("#d99a2b"),
-	"perfect": Color("#e2709b"),
-	"great": Color("#4b8fd6"),
-	"good": Color("#3fa77a"),
+	"marvelous": Color("#d32e1a"),
+	"perfect": Color("#f1be22"),
+	"great": Color("#42995b"),
+	"good": Color("#285d92"),
 }
 func _ready() -> void:
 	scroll_speed = GameState.scroll_speed
@@ -134,7 +161,7 @@ func spawn_live_onset(target_time: float, is_heavy: bool) -> void:
 		_spawn_note(n)
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.996, 0.984, 0.956, 1))
+	draw_rect(Rect2(Vector2.ZERO, size), Color("#f4f5fa"))
 	if Conductor._spectrum and Conductor.is_playing:
 		var bar_count := 12
 		var bar_w := size.x / float(bar_count)
@@ -144,12 +171,12 @@ func _draw() -> void:
 			var mag := clampf(Conductor._spectrum.get_magnitude_for_frequency_range(f_low, f_high).length() * 6, 0, 1)
 			var bar_h := mag * 90
 			var bar_rect := Rect2(b * bar_w + 4, size.y - bar_h, bar_w - 8, bar_h)
-			draw_rect(bar_rect, Color(0.56, 0.83, 0.72, 0.45))
+			draw_rect(bar_rect, Color(0.11, 0.62, 0.84, 0.25))
 	for i in range(1, LANE_COUNT):
 		var x := i * lane_width
-		draw_line(Vector2(x, 0), Vector2(x, size.y), Color(0.17, 0.15, 0.13, 0.16), 2)
+		draw_line(Vector2(x, 0), Vector2(x, size.y), Color(0.596, 0.604, 0.686, 0.45), 2)
 	
-	draw_line(Vector2(0, receptor_y), Vector2(size.x, receptor_y), Color(0.17, 0.15, 0.13, 0.55), 3)
+	draw_line(Vector2(0, receptor_y), Vector2(size.x, receptor_y), Color("#222536"), 3.5)
 	if Conductor.is_playing and Conductor.sec_per_beat > 0:
 		var song_time := _draw_time()
 		var first_beat := int(floor(song_time / Conductor.sec_per_beat))
@@ -157,7 +184,7 @@ func _draw() -> void:
 			var beat_time := b * Conductor.sec_per_beat
 			var by := receptor_y - ((beat_time - song_time) * scroll_speed)
 			if by >= 0 and by <= size.y:
-				var col := Color(0.17, 0.15, 0.13, 0.16) if b % 4 == 0 else Color(0.17, 0.15, 0.13, 0.06)
+				var col := Color(0.133, 0.145, 0.212, 0.22) if b % 4 == 0 else Color(0.133, 0.145, 0.212, 0.08)
 				draw_line(Vector2(0, by), Vector2(size.x, by), col, 2 if b % 4 == 0 else 1)
 	
 	var font := LABEL_FONT
@@ -165,10 +192,10 @@ func _draw() -> void:
 		var pressed := Input.is_action_pressed("lane_" + str(i))
 		var y_off := 4 if pressed else 0
 		var x_shake := sin(_miss_shake[i] * PI * 6.0) * 6.0 * _miss_shake[i] if _miss_shake[i] > 0.0 else 0.0
-		var pad_w := lane_width - 26
-		var pad_h := pad_w * 0.78
-		var pad_rect := Rect2(i * lane_width + (lane_width - pad_w) * 0.5 + x_shake, receptor_y + 22 + y_off, pad_w, pad_h)
-		var pad_tint := Color(1, 1, 1, 1) if pressed else Color(1, 1, 1, 0.78)
+		var pad_w := lane_width - 22.0
+		var pad_h := pad_w
+		var pad_rect := Rect2(i * lane_width + (lane_width - pad_w) * 0.5 + x_shake, receptor_y + 10.0 + y_off, pad_w, pad_h)
+		var pad_tint := Color(1, 1, 1, 1) if pressed else Color(1, 1, 1, 0.85)
 		draw_texture_rect(KEYCAP_TEX[i % KEYCAP_TEX.size()], pad_rect, false, pad_tint)
 		if _hit_flash[i] > 0.0:
 			var flash_rect := Rect2(i * lane_width + 10, receptor_y - 16, lane_width - 20, 32)
@@ -179,8 +206,10 @@ func _draw() -> void:
 	
 	for i in range(LANE_COUNT):
 		if lane_alpha[i] > 0:
+			var lc: Color = LANE_COLORS[i]
+			lc.a = lane_alpha[i] * 0.45
 			var rect := Rect2(i * lane_width, 0, lane_width, size.y)
-			draw_rect(rect, Color(1.0, 0.68, 0.5, lane_alpha[i] * 0.8))
+			draw_rect(rect, lc)
 	
 	for b in _bursts:
 		var t: float = b["age"] / 0.22
@@ -189,13 +218,18 @@ func _draw() -> void:
 		col.a = 1 - t
 		draw_arc(Vector2(cx, receptor_y), 14 + t * 44, 0, TAU, 24, col, 4 * (1 - t))
 	
+	var prompt_keys: Array = KEY_PROMPT_TEX.get(GameState.keybind_preset, KEY_PROMPT_TEX["DFJK"])
 	if Conductor.is_playing and _judge_time() < 0.0:
-		draw_string(font, Vector2(0, receptor_y * 0.34), "TUNING...", HORIZONTAL_ALIGNMENT_CENTER, size.x, 32, Color(0.17, 0.15, 0.13, 0.85))
+		var key := 50.0
+		var gap := 12.0
+		var x0 := (size.x - (key * prompt_keys.size() + gap * (prompt_keys.size() - 1))) * 0.5
+		for i in range(prompt_keys.size()):
+			draw_texture_rect(prompt_keys[i], Rect2(x0 + i * (key + gap), receptor_y * 0.26, key, key), false, INK)
 	
 	if Conductor.is_playing and Conductor.song_position < 0:
 		var secs_left := int(ceil(-Conductor.song_position))
-		draw_string(font, Vector2(size.x * 0.5 - 12, receptor_y * 0.42), str(secs_left), HORIZONTAL_ALIGNMENT_LEFT, -1, 48, Color("#c9782b"))
-	draw_rect(Rect2(Vector2.ZERO, size), Color("#1a1816"), false, 3.0)
+		draw_string(font, Vector2(0, receptor_y * 0.42), str(secs_left), HORIZONTAL_ALIGNMENT_CENTER, size.x, 56, Color("#d32e1a"))
+	draw_rect(Rect2(Vector2.ZERO, size), Color("#989aaf"), false, 4.0)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not Conductor.is_playing:

@@ -14,9 +14,9 @@ func _ready() -> void:
 func set_frequency(freq: float, animate: bool = true) -> void:
 	dial.set_frequency(freq, animate)
 
-func set_status(text: String, color: Color = Color("#ff3b3b")) -> void:
+func set_status(text: String, _color: Color = Color.WHITE) -> void:
 	status_label.text = text
-	status_badge.modulate = color
+	status_badge.modulate = Color.WHITE if text == "ON AIR" else Color(0.66, 0.62, 0.56, 0.95)
 
 func set_signal_pct(pct: int) -> void:
-	signal_label.text = "SIGNAL %d%%  *  STEREO" % pct
+	signal_label.text = "SIGNAL %d%% · STEREO" % clampi(pct, 0, 100)

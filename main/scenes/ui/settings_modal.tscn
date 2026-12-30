@@ -2,6 +2,21 @@
 
 [ext_resource type="FontFile" uid="uid://br8c5r17e18vo" path="res://assets/fonts/EBGaramond-Bold.ttf" id="1_bold"]
 [ext_resource type="Script" uid="uid://dgxr758wuc1xg" path="res://scripts/settings_modal.gd" id="2_settings"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney/ui-pack/png/grey/default/icon_cross.png" id="3_cross"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney/ui-pack/png/green/default/button_rectangle_depth_flat.png" id="4_green"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney/ui-pack/png/green/default/button_rectangle_flat.png" id="4_green_flat"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney/input-prompts/keyboard-and-mouse/double/keyboard_d_outline.png" id="k_d"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney/input-prompts/keyboard-and-mouse/double/keyboard_f_outline.png" id="k_f"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney/input-prompts/keyboard-and-mouse/double/keyboard_j_outline.png" id="k_j"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney/input-prompts/keyboard-and-mouse/double/keyboard_k_outline.png" id="k_k"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney/input-prompts/keyboard-and-mouse/double/keyboard_a_outline.png" id="k_a"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney/input-prompts/keyboard-and-mouse/double/keyboard_s_outline.png" id="k_s"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney/input-prompts/keyboard-and-mouse/double/keyboard_semicolon_outline.png" id="k_semicolon"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney/input-prompts/keyboard-and-mouse/double/keyboard_apostrophe_outline.png" id="k_apostrophe"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney/input-prompts/keyboard-and-mouse/double/keyboard_z_outline.png" id="k_z"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney/input-prompts/keyboard-and-mouse/double/keyboard_x_outline.png" id="k_x"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney/input-prompts/keyboard-and-mouse/double/keyboard_comma_outline.png" id="k_comma"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney/input-prompts/keyboard-and-mouse/double/keyboard_period_outline.png" id="k_period"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_backdrop"]
 bg_color = Color(0.03, 0.03, 0.05, 0.78)
@@ -16,6 +31,44 @@ corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_calbox"]
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 18.0
+content_margin_bottom = 12.0
+bg_color = Color(0.9137255, 0.92156863, 0.9490196, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.59607846, 0.6039216, 0.6862745, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_apply_green"]
+content_margin_left = 18.0
+content_margin_top = 8.0
+content_margin_right = 18.0
+content_margin_bottom = 14.0
+texture = ExtResource("4_green")
+texture_margin_left = 10.0
+texture_margin_top = 10.0
+texture_margin_right = 10.0
+texture_margin_bottom = 14.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_apply_green_pressed"]
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+texture = ExtResource("4_green_flat")
+texture_margin_left = 10.0
+texture_margin_top = 10.0
+texture_margin_right = 10.0
+texture_margin_bottom = 10.0
 
 [node name="SettingsModal" type="PanelContainer" unique_id=235151743]
 process_mode = 3
@@ -32,12 +85,12 @@ script = ExtResource("2_settings")
 layout_mode = 2
 
 [node name="PanelContainer" type="PanelContainer" parent="CenterContainer" unique_id=1048802038]
-custom_minimum_size = Vector2(760, 0)
+custom_minimum_size = Vector2(860, 0)
 layout_mode = 2
 
 [node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer" unique_id=909188030]
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 18
 
 [node name="Header" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=72787484]
 layout_mode = 2
@@ -51,15 +104,21 @@ text = "Settings"
 
 [node name="BtnClose" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/Header" unique_id=589365253]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
-text = "✕"
+focus_mode = 0
+theme_override_colors/icon_normal_color = Color(0.13333334, 0.14509805, 0.21176471, 1)
+theme_override_colors/icon_hover_color = Color(1, 1, 1, 1)
+theme_override_constants/icon_max_width = 16
+icon = ExtResource("3_cross")
+icon_alignment = 1
 
 [node name="ScrollSpeedRow" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=854230100]
 layout_mode = 2
 theme_override_constants/separation = 16
 
 [node name="Label" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/ScrollSpeedRow" unique_id=700511705]
-custom_minimum_size = Vector2(180, 0)
+custom_minimum_size = Vector2(190, 0)
 layout_mode = 2
 text = "Scroll Speed"
 
@@ -75,7 +134,7 @@ value = 650.0
 
 [node name="ScrollSpeedValue" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/ScrollSpeedRow" unique_id=1840065796]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(90, 0)
+custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 text = "650"
 horizontal_alignment = 2
@@ -85,7 +144,7 @@ layout_mode = 2
 theme_override_constants/separation = 16
 
 [node name="Label" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/MusicVolRow" unique_id=1699978218]
-custom_minimum_size = Vector2(180, 0)
+custom_minimum_size = Vector2(190, 0)
 layout_mode = 2
 text = "Music Volume"
 
@@ -98,7 +157,7 @@ value = 100.0
 
 [node name="MusicVolValue" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/MusicVolRow" unique_id=637266095]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(90, 0)
+custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 text = "100%"
 horizontal_alignment = 2
@@ -108,7 +167,7 @@ layout_mode = 2
 theme_override_constants/separation = 16
 
 [node name="Label" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/SfxVolRow" unique_id=809659666]
-custom_minimum_size = Vector2(180, 0)
+custom_minimum_size = Vector2(190, 0)
 layout_mode = 2
 text = "SFX Volume"
 
@@ -121,7 +180,7 @@ value = 100.0
 
 [node name="SfxVolValue" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/SfxVolRow" unique_id=1646117958]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(90, 0)
+custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 text = "100%"
 horizontal_alignment = 2
@@ -133,25 +192,181 @@ theme_override_constants/separation = 12
 [node name="Label" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/KeybindRow" unique_id=744151786]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.36078432, 0.3882353, 0.47843137, 1)
+theme_override_font_sizes/font_size = 15
 text = "KEYBIND PRESET"
 
 [node name="BtnPresetDFJK" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/KeybindRow" unique_id=753278987]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(188, 56)
 layout_mode = 2
-text = "D F J K"
+
+[node name="Keys" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/KeybindRow/BtnPresetDFJK"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Key_d" type="TextureRect" parent="CenterContainer/PanelContainer/VBoxContainer/KeybindRow/BtnPresetDFJK/Keys"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+modulate = Color(0.13333334, 0.14509805, 0.21176471, 1)
+mouse_filter = 2
+texture = ExtResource("k_d")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Key_f" type="TextureRect" parent="CenterContainer/PanelContainer/VBoxContainer/KeybindRow/BtnPresetDFJK/Keys"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+modulate = Color(0.13333334, 0.14509805, 0.21176471, 1)
+mouse_filter = 2
+texture = ExtResource("k_f")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Key_j" type="TextureRect" parent="CenterContainer/PanelContainer/VBoxContainer/KeybindRow/BtnPresetDFJK/Keys"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+modulate = Color(0.13333334, 0.14509805, 0.21176471, 1)
+mouse_filter = 2
+texture = ExtResource("k_j")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Key_k" type="TextureRect" parent="CenterContainer/PanelContainer/VBoxContainer/KeybindRow/BtnPresetDFJK/Keys"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+modulate = Color(0.13333334, 0.14509805, 0.21176471, 1)
+mouse_filter = 2
+texture = ExtResource("k_k")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="BtnPresetAS" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/KeybindRow" unique_id=265819342]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(188, 56)
 layout_mode = 2
-text = "A S ; '"
+
+[node name="Keys" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/KeybindRow/BtnPresetAS"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Key_a" type="TextureRect" parent="CenterContainer/PanelContainer/VBoxContainer/KeybindRow/BtnPresetAS/Keys"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+modulate = Color(0.13333334, 0.14509805, 0.21176471, 1)
+mouse_filter = 2
+texture = ExtResource("k_a")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Key_s" type="TextureRect" parent="CenterContainer/PanelContainer/VBoxContainer/KeybindRow/BtnPresetAS/Keys"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+modulate = Color(0.13333334, 0.14509805, 0.21176471, 1)
+mouse_filter = 2
+texture = ExtResource("k_s")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Key_semicolon" type="TextureRect" parent="CenterContainer/PanelContainer/VBoxContainer/KeybindRow/BtnPresetAS/Keys"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+modulate = Color(0.13333334, 0.14509805, 0.21176471, 1)
+mouse_filter = 2
+texture = ExtResource("k_semicolon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Key_apostrophe" type="TextureRect" parent="CenterContainer/PanelContainer/VBoxContainer/KeybindRow/BtnPresetAS/Keys"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+modulate = Color(0.13333334, 0.14509805, 0.21176471, 1)
+mouse_filter = 2
+texture = ExtResource("k_apostrophe")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="BtnPresetZX" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/KeybindRow" unique_id=748293711]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(188, 56)
 layout_mode = 2
-text = "Z X , ."
+
+[node name="Keys" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/KeybindRow/BtnPresetZX"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Key_z" type="TextureRect" parent="CenterContainer/PanelContainer/VBoxContainer/KeybindRow/BtnPresetZX/Keys"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+modulate = Color(0.13333334, 0.14509805, 0.21176471, 1)
+mouse_filter = 2
+texture = ExtResource("k_z")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Key_x" type="TextureRect" parent="CenterContainer/PanelContainer/VBoxContainer/KeybindRow/BtnPresetZX/Keys"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+modulate = Color(0.13333334, 0.14509805, 0.21176471, 1)
+mouse_filter = 2
+texture = ExtResource("k_x")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Key_comma" type="TextureRect" parent="CenterContainer/PanelContainer/VBoxContainer/KeybindRow/BtnPresetZX/Keys"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+modulate = Color(0.13333334, 0.14509805, 0.21176471, 1)
+mouse_filter = 2
+texture = ExtResource("k_comma")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Key_period" type="TextureRect" parent="CenterContainer/PanelContainer/VBoxContainer/KeybindRow/BtnPresetZX/Keys"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+modulate = Color(0.13333334, 0.14509805, 0.21176471, 1)
+mouse_filter = 2
+texture = ExtResource("k_period")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="CalibrationBox" type="PanelContainer" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=865116291]
 layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_calbox")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/CalibrationBox" unique_id=701675148]
 layout_mode = 2
@@ -169,6 +384,7 @@ text = "OFFSET +0 ms"
 
 [node name="BtnCalTap" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/CalibrationBox/HBoxContainer" unique_id=1480921802]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(128, 46)
 layout_mode = 2
 text = "START"
 
@@ -178,6 +394,7 @@ theme_override_constants/separation = 16
 
 [node name="BtnReset" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/Footer" unique_id=1997490586]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(210, 52)
 layout_mode = 2
 text = "RESET DEFAULTS"
 
@@ -187,7 +404,13 @@ size_flags_horizontal = 3
 
 [node name="BtnApply" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/Footer" unique_id=740688010]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 52)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.05490196, 0.05490196, 0.07058824, 1)
-theme_override_styles/normal = SubResource("StyleBoxFlat_amber")
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_styles/normal = SubResource("StyleBoxTexture_apply_green")
+theme_override_styles/hover = SubResource("StyleBoxTexture_apply_green")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_apply_green_pressed")
 text = "APPLY & CLOSE"

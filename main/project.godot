@@ -26,6 +26,7 @@ GameState="*uid://dm2p1xwxf1a17"
 window/size/viewport_width=1920
 window/size/viewport_height=1080
 window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
 
 [editor_plugins]
 
@@ -33,7 +34,7 @@ enabled=PackedStringArray("res://addons/godot_super-wakatime/plugin.cfg")
 
 [gui]
 
-theme/custom="res://assets/theme.tres"
+theme/custom="res://assets/theme/theme.tres"
 
 [input]
 
@@ -152,4 +153,4 @@ pause={
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
-environment/defaults/default_clear_color=Color(0.98039216, 0.95686275, 0.90196078, 1)
+environment/defaults/default_clear_color=Color(0.16862746, 0.1882353, 0.25882354, 1)

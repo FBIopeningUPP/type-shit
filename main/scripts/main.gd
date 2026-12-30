@@ -44,3 +44,5 @@ func set_crt_static(signal_pct: float) -> void:
 	if mat:
 		var alpha = lerpf(0.22, 0.06, clampf(signal_pct / 100, 0, 1))
 		mat.set_shader_parameter("scanline_alpha", alpha)
+	if %TopBar.has_method("set_signal_pct"):
+		%TopBar.set_signal_pct(int(signal_pct))

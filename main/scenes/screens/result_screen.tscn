@@ -2,19 +2,30 @@
 
 [ext_resource type="Script" uid="uid://4yyjaag2ubwy" path="res://scripts/results_screen.gd" id="1_results"]
 [ext_resource type="FontFile" uid="uid://br8c5r17e18vo" path="res://assets/fonts/EBGaramond-Bold.ttf" id="2_bold"]
-[ext_resource type="Texture2D" uid="uid://y4yqqqxnl1q5" path="res://assets/radiostickers/casette.png" id="3_cassette"]
+[ext_resource type="Texture2D" uid="uid://y4yqqqxnl1q5" path="res://assets/sprites/stickers/casette.png" id="3_cassette"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney/ui-pack/png/green/double/button_rectangle_depth_flat.png" id="4_green"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney/ui-pack/png/yellow/double/button_rectangle_depth_flat.png" id="5_yellow"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney/ui-pack/png/extra/double/icon_repeat_light.png" id="6_repeat"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney/ui-pack/png/extra/double/icon_play_dark.png" id="7_play"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney/ui-pack/png/green/double/button_rectangle_flat.png" id="8_green_flat"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney/ui-pack/png/yellow/double/button_rectangle_flat.png" id="9_yellow_flat"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney/ui-pack/png/yellow/double/star.png" id="10_star"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cassette"]
+atlas = ExtResource("3_cassette")
+region = Rect2(183, 206, 581, 363)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_record"]
-content_margin_left = 12.0
+content_margin_left = 14.0
 content_margin_top = 6.0
-content_margin_right = 12.0
+content_margin_right = 14.0
 content_margin_bottom = 6.0
-bg_color = Color(0.96862745, 0.8627451, 0.43529412, 1)
+bg_color = Color(1, 0.8, 0, 1)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.10196078, 0.09411765, 0.08627451, 1)
+border_color = Color(0.7058824, 0.5019608, 0, 1)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
@@ -25,16 +36,60 @@ content_margin_left = 20.0
 content_margin_top = 10.0
 content_margin_right = 20.0
 content_margin_bottom = 10.0
-bg_color = Color(0.8784314, 0.30980393, 0.26666668, 1)
+bg_color = Color(0.93333334, 0.15294118, 0.2784314, 1)
 border_width_left = 3
 border_width_top = 3
 border_width_right = 3
 border_width_bottom = 3
-border_color = Color(0.10196078, 0.09411765, 0.08627451, 1)
+border_color = Color(0.5294118, 0.0627451, 0.13725491, 1)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_again"]
+content_margin_left = 20.0
+content_margin_top = 12.0
+content_margin_right = 20.0
+content_margin_bottom = 18.0
+texture = ExtResource("4_green")
+texture_margin_left = 14.0
+texture_margin_top = 14.0
+texture_margin_right = 14.0
+texture_margin_bottom = 20.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_new"]
+content_margin_left = 20.0
+content_margin_top = 12.0
+content_margin_right = 20.0
+content_margin_bottom = 18.0
+texture = ExtResource("5_yellow")
+texture_margin_left = 14.0
+texture_margin_top = 14.0
+texture_margin_right = 14.0
+texture_margin_bottom = 20.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_again_pressed"]
+content_margin_left = 20.0
+content_margin_top = 16.0
+content_margin_right = 20.0
+content_margin_bottom = 14.0
+texture = ExtResource("8_green_flat")
+texture_margin_left = 14.0
+texture_margin_top = 14.0
+texture_margin_right = 14.0
+texture_margin_bottom = 14.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_new_pressed"]
+content_margin_left = 20.0
+content_margin_top = 16.0
+content_margin_right = 20.0
+content_margin_bottom = 14.0
+texture = ExtResource("9_yellow_flat")
+texture_margin_left = 14.0
+texture_margin_top = 14.0
+texture_margin_right = 14.0
+texture_margin_bottom = 14.0
 
 [node name="ResultScreen" type="Control" unique_id=1144537597]
 layout_mode = 3
@@ -54,7 +109,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="CardAnchor" type="Control" parent="CenterContainer"]
-custom_minimum_size = Vector2(780, 580)
+custom_minimum_size = Vector2(820, 620)
 layout_mode = 2
 
 [node name="PanelContainer" type="PanelContainer" parent="CenterContainer/CardAnchor" unique_id=1320835466]
@@ -67,12 +122,13 @@ grow_vertical = 2
 
 [node name="CardVBox" type="VBoxContainer" parent="CenterContainer/CardAnchor/PanelContainer" unique_id=545103240]
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 20
 
 [node name="HeaderLabel" type="Label" parent="CenterContainer/CardAnchor/PanelContainer/CardVBox" unique_id=1877925898]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.36078432, 0.3882353, 0.47843137, 1)
+theme_override_font_sizes/font_size = 16
 text = "ON AIR · FM 93.7"
 horizontal_alignment = 1
 
@@ -91,10 +147,24 @@ layout_mode = 2
 size_flags_horizontal = 4
 theme_override_styles/panel = SubResource("StyleBoxFlat_record")
 
-[node name="Label" type="Label" parent="CenterContainer/CardAnchor/PanelContainer/CardVBox/RecordBadge" unique_id=485246637]
+[node name="RecordRow" type="HBoxContainer" parent="CenterContainer/CardAnchor/PanelContainer/CardVBox/RecordBadge"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "★ NEW RECORD!"
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="StarIcon" type="TextureRect" parent="CenterContainer/CardAnchor/PanelContainer/CardVBox/RecordBadge/RecordRow"]
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("10_star")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="CenterContainer/CardAnchor/PanelContainer/CardVBox/RecordBadge/RecordRow" unique_id=485246637]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.13333334, 0.14509805, 0.21176471, 1)
+theme_override_font_sizes/font_size = 16
+text = "NEW RECORD!"
 horizontal_alignment = 1
 
 [node name="StampRow" type="HBoxContainer" parent="CenterContainer/CardAnchor/PanelContainer/CardVBox" unique_id=509067030]
@@ -105,7 +175,7 @@ alignment = 1
 
 [node name="GradeStamp" type="TextureRect" parent="CenterContainer/CardAnchor/PanelContainer/CardVBox/StampRow" unique_id=2012507776]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(190, 190)
+custom_minimum_size = Vector2(204, 204)
 layout_mode = 2
 size_flags_vertical = 4
 expand_mode = 1
@@ -114,7 +184,7 @@ stretch_mode = 5
 [node name="GradeStampDouble" type="TextureRect" parent="CenterContainer/CardAnchor/PanelContainer/CardVBox/StampRow" unique_id=1088925544]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(170, 170)
+custom_minimum_size = Vector2(180, 180)
 layout_mode = 2
 size_flags_vertical = 4
 expand_mode = 1
@@ -137,12 +207,13 @@ horizontal_alignment = 1
 
 [node name="StatsRow" type="HBoxContainer" parent="CenterContainer/CardAnchor/PanelContainer/CardVBox" unique_id=748532274]
 layout_mode = 2
-theme_override_constants/separation = 48
+theme_override_constants/separation = 56
 alignment = 1
 
 [node name="StatsLabel" type="Label" parent="CenterContainer/CardAnchor/PanelContainer/CardVBox/StatsRow" unique_id=1752471784]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 22
 text = "SCORE: 0
 MAX COMBO: 0
 ACCURACY: 100.00%
@@ -151,6 +222,7 @@ SIGNAL: 100%"
 [node name="JudgmentsLabel" type="Label" parent="CenterContainer/CardAnchor/PanelContainer/CardVBox/StatsRow" unique_id=965473041]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 22
 text = "MARVELOUS: 0
 PERFECT: 0
 GREAT: 0
@@ -163,25 +235,47 @@ theme_override_constants/separation = 16
 
 [node name="BtnAgain" type="Button" parent="CenterContainer/CardAnchor/PanelContainer/CardVBox/ButtonsRow" unique_id=992930741]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 58)
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_constants/icon_max_width = 22
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBoxTexture_again")
+theme_override_styles/hover = SubResource("StyleBoxTexture_again")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_again_pressed")
 text = "Play Again"
+icon = ExtResource("6_repeat")
 
 [node name="BtnNew" type="Button" parent="CenterContainer/CardAnchor/PanelContainer/CardVBox/ButtonsRow" unique_id=107596211]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 58)
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.13333334, 0.14509805, 0.21176471, 1)
+theme_override_colors/font_focus_color = Color(0.13333334, 0.14509805, 0.21176471, 1)
+theme_override_colors/font_hover_color = Color(0.13333334, 0.14509805, 0.21176471, 1)
+theme_override_colors/font_pressed_color = Color(0.13333334, 0.14509805, 0.21176471, 1)
+theme_override_constants/icon_max_width = 22
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBoxTexture_new")
+theme_override_styles/hover = SubResource("StyleBoxTexture_new")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_new_pressed")
 text = "New Tune"
+icon = ExtResource("7_play")
 
 [node name="CassetteSticker" type="TextureRect" parent="CenterContainer/CardAnchor" unique_id=698774660]
 layout_mode = 0
-offset_left = 640.0
-offset_top = -56.0
-offset_right = 850.0
-offset_bottom = 84.0
-rotation = 0.14
-pivot_offset = Vector2(105, 70)
+offset_left = 656.0
+offset_top = -58.0
+offset_right = 848.0
+offset_bottom = 62.0
+rotation = 0.13
+pivot_offset = Vector2(96, 60)
 mouse_filter = 2
-texture = ExtResource("3_cassette")
+texture = SubResource("AtlasTexture_cassette")
 expand_mode = 1
 stretch_mode = 5

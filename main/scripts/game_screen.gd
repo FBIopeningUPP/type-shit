@@ -26,6 +26,12 @@ const JUDGMENT_WEIGHT := {
 	"miss": 0,
 }
 
+const SIGNAL_BAR_COLORS := [
+	[Color("#ee2747"), Color("#871023")],
+	[Color("#ffcc00"), Color("#b48000")],
+	[Color("#16bb77"), Color("#046d41")],
+]
+
 signal change_screen(screen_name: String)
 
 @onready var pause_overlay: Control = %PauseOverlay
@@ -41,11 +47,12 @@ var combo: int = 0
 var total_notes_judged: int = 0
 var weighted_sum: float = 0
 var _resuming: bool = false
+var _bar_state: int = -1
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	GameState.reset_results()
 	highway.note_judged.connect(_on_note_judged)
-	highway.hold_tick.connect(func(): GameState.score += 50; _update_hud())
+	highway.hold_tick.connect(func(): GameState.score += 50; Conductor.play_hold_sfx(); _update_hud())
 	highway.hold_broken.connect(_on_hold_broken)
 	_update_hud()
 	Conductor.song_finished.connect(_on_song_finished)
@@ -81,6 +88,7 @@ func _ready() -> void:
 		else:
 			Conductor.live_onset.connect(highway.spawn_live_onset)
 	
+	_update_signal_skin()
 	highway.load_notes(notes)
 	if not notes.is_empty():
 		var last: NoteData = notes[-1]
@@ -167,6 +175,7 @@ func _on_note_judged(judgement: String, lane: int, offset_ms: float = 0) -> void
 		signal_strength = minf(signal_strength + 2, 100)
 		Conductor.play_hit_sfx(lane)
 	signal_bar.value = signal_strength
+	_update_signal_skin()
 	_push_crt_static()
 	if judgement == "miss":
 		var tw := create_tween()
@@ -183,7 +192,7 @@ func _on_note_judged(judgement: String, lane: int, offset_ms: float = 0) -> void
 	if judgement in ["great", "good"] and absf(offset_ms) >= 5:
 		timing_tag = "\nEARLY (%dms)" % int(offset_ms) if offset_ms < 0 else "\nLATE (+%dms)" % int(offset_ms)
 	judgment_label.text = judgement.to_upper() + timing_tag
-	judgment_label.add_theme_color_override("font_color", JUDGMENT_COLORS.get(judgement, Color("#2b2622")))
+	judgment_label.add_theme_color_override("font_color", JUDGMENT_COLORS.get(judgement, Color("#222536")))
 	judgment_label.modulate.a = 1.0
 	judgment_label.scale = Vector2(1.2, 1.2)
 	if _judgment_tween:
@@ -215,11 +224,30 @@ func _on_hold_broken(_lane: int) -> void:
 	signal_strength = maxf(signal_strength - 6, 0)
 	Conductor.play_miss_sfx()
 	signal_bar.value = signal_strength
+	_update_signal_skin()
 	_push_crt_static()
 	_update_hud()
 	if signal_strength <= 0:
 		GameState.failed = true
 		_on_song_finished()
+
+func _update_signal_skin() -> void:
+	var state := 2
+	if signal_strength < 35:
+		state = 0
+	elif signal_strength < 60:
+		state = 1
+	if state == _bar_state:
+		return
+	_bar_state = state
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = SIGNAL_BAR_COLORS[state][0]
+	sb.border_color = SIGNAL_BAR_COLORS[state][1]
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(7)
+	sb.content_margin_top = 7.0
+	sb.content_margin_bottom = 7.0
+	signal_bar.add_theme_stylebox_override("fill", sb)
 
 func _update_hud() -> void:
 	score_label.text = "SCORE\n%d\n\nCOMBO\n%d\n\nACCURACY\n%.2f%%" % [
@@ -239,13 +267,14 @@ func _resume_with_countdown() -> void:
 	if _resuming or not get_tree().paused:
 		return
 	_resuming = true
-	pause_overlay.visible = true
+	pause_overlay.visible = false
 	for n in [3, 2, 1]:
 		judgment_label.text = str(n)
-		judgment_label.modulate.a = 1
+		judgment_label.add_theme_color_override("font_color", Color("#d32e1a"))
+		judgment_label.modulate.a = 1.0
 		Conductor.play_hit_sfx(0)
 		await get_tree().create_timer(0.45, true).timeout
-	judgment_label.modulate.a = 0
+	judgment_label.modulate.a = 0.0
 	_resuming = false
 	_toggle_pause()
 

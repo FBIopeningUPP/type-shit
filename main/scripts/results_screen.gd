@@ -14,13 +14,28 @@ signal change_screen(screen_name: String)
 @onready var btn_new: Button = %BtnNew
 
 const GRADE_STAMPS := {
-	"SS": preload("res://assets/stamps/grade_s.png"),
-	"S": preload("res://assets/stamps/grade_s.png"),
-	"A": preload("res://assets/stamps/grade_a.png"),
-	"B": preload("res://assets/stamps/grade_b.png"),
-	"C": preload("res://assets/stamps/grade_c.png"),
-	"D": preload("res://assets/stamps/grade_d.png"),
+	"SS": preload("res://assets/sprites/stamps/grade_s.png"),
+	"S": preload("res://assets/sprites/stamps/grade_s.png"),
+	"A": preload("res://assets/sprites/stamps/grade_a.png"),
+	"B": preload("res://assets/sprites/stamps/grade_b.png"),
+	"C": preload("res://assets/sprites/stamps/grade_c.png"),
+	"D": preload("res://assets/sprites/stamps/grade_d.png"),
 }
+
+const GRADE_REGIONS := {
+	"SS": Rect2(17, 18, 218, 220),
+	"S": Rect2(17, 18, 218, 220),
+	"A": Rect2(9, 5, 247, 249),
+	"B": Rect2(0, 0, 256, 256),
+	"C": Rect2(4, 5, 252, 249),
+	"D": Rect2(9, 4, 243, 246),
+}
+
+func _stamp_atlas(grade_key: String) -> AtlasTexture:
+	var atlas := AtlasTexture.new()
+	atlas.atlas = GRADE_STAMPS.get(grade_key, GRADE_STAMPS["D"])
+	atlas.region = GRADE_REGIONS.get(grade_key, Rect2(0, 0, 256, 256))
+	return atlas
 
 func _ready() -> void:
 	var acc := GameState.accuracy
@@ -41,9 +56,9 @@ func _ready() -> void:
 		record_badge.visible = false
 	else:
 		GameState.save_current_score(grade)
-		grade_stamp.texture = GRADE_STAMPS.get(grade, GRADE_STAMPS["D"])
+		grade_stamp.texture = _stamp_atlas(grade)
 		grade_stamp.visible = true
-		grade_stamp_double.texture = GRADE_STAMPS.get("S", null)
+		grade_stamp_double.texture = _stamp_atlas("S")
 		grade_stamp_double.visible = grade == "SS"
 		fail_stamp.visible = false
 		record_badge.visible = GameState.last_was_new_record
@@ -63,10 +78,15 @@ func _ready() -> void:
 		j["miss"],
 	]
 
-	grade_stamp.pivot_offset = grade_stamp.size * 0.5
-	grade_stamp.scale = Vector2(1.7, 1.7)
+	var stamp_target: Control = fail_stamp if GameState.failed else grade_stamp
+	if not GameState.failed and grade == "SS":
+		grade_stamp_double.pivot_offset = grade_stamp_double.custom_minimum_size * 0.5
+		grade_stamp_double.rotation = 0.14
+	stamp_target.pivot_offset = (stamp_target.custom_minimum_size if stamp_target.custom_minimum_size != Vector2.ZERO else Vector2(180, 90)) * 0.5
+	stamp_target.rotation = randf_range(-0.12, 0.08)
+	stamp_target.scale = Vector2(1.9, 1.9)
 	var tw := create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_property(grade_stamp, "scale", Vector2.ONE, 0.35)
+	tw.tween_property(stamp_target, "scale", Vector2.ONE, 0.35)
 
 	btn_again.pressed.connect(func(): change_screen.emit("game"))
 	btn_new.pressed.connect(func(): change_screen.emit("tune"))

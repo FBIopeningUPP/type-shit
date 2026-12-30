@@ -3,6 +3,85 @@
 [ext_resource type="PackedScene" uid="uid://dkyrhb8ydxcr2" path="res://scenes/gameplay/highway.tscn" id="1_highway"]
 [ext_resource type="Script" uid="uid://bxkvb0kpfqde0" path="res://scripts/game_screen.gd" id="2_game"]
 [ext_resource type="FontFile" uid="uid://br8c5r17e18vo" path="res://assets/fonts/EBGaramond-Bold.ttf" id="3_bold"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney/input-prompts/keyboard-and-mouse/double/keyboard_escape_outline.png" id="4_esc"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney/input-prompts/keyboard-and-mouse/double/keyboard_r_outline.png" id="5_key_r"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney/ui-pack/png/extra/double/icon_play_light.png" id="6_play"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney/ui-pack/png/extra/double/icon_repeat_dark.png" id="7_repeat"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney/ui-pack/png/green/double/button_rectangle_depth_flat.png" id="8_green"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney/ui-pack/png/yellow/double/button_rectangle_depth_flat.png" id="9_yellow"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney/ui-pack/png/red/double/button_rectangle_depth_flat.png" id="10_red"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney/ui-pack/png/green/double/button_rectangle_flat.png" id="11_green_flat"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney/ui-pack/png/yellow/double/button_rectangle_flat.png" id="12_yellow_flat"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney/ui-pack/png/red/double/button_rectangle_flat.png" id="13_red_flat"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pause_backdrop"]
+bg_color = Color(0.08, 0.1, 0.16, 0.72)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_pause_green"]
+content_margin_left = 20.0
+content_margin_top = 12.0
+content_margin_right = 20.0
+content_margin_bottom = 18.0
+texture = ExtResource("8_green")
+texture_margin_left = 14.0
+texture_margin_top = 14.0
+texture_margin_right = 14.0
+texture_margin_bottom = 20.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_pause_yellow"]
+content_margin_left = 20.0
+content_margin_top = 12.0
+content_margin_right = 20.0
+content_margin_bottom = 18.0
+texture = ExtResource("9_yellow")
+texture_margin_left = 14.0
+texture_margin_top = 14.0
+texture_margin_right = 14.0
+texture_margin_bottom = 20.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_pause_red"]
+content_margin_left = 20.0
+content_margin_top = 12.0
+content_margin_right = 20.0
+content_margin_bottom = 18.0
+texture = ExtResource("10_red")
+texture_margin_left = 14.0
+texture_margin_top = 14.0
+texture_margin_right = 14.0
+texture_margin_bottom = 20.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_pause_green_pressed"]
+content_margin_left = 20.0
+content_margin_top = 16.0
+content_margin_right = 20.0
+content_margin_bottom = 14.0
+texture = ExtResource("11_green_flat")
+texture_margin_left = 14.0
+texture_margin_top = 14.0
+texture_margin_right = 14.0
+texture_margin_bottom = 14.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_pause_yellow_pressed"]
+content_margin_left = 20.0
+content_margin_top = 16.0
+content_margin_right = 20.0
+content_margin_bottom = 14.0
+texture = ExtResource("12_yellow_flat")
+texture_margin_left = 14.0
+texture_margin_top = 14.0
+texture_margin_right = 14.0
+texture_margin_bottom = 14.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_pause_red_pressed"]
+content_margin_left = 20.0
+content_margin_top = 16.0
+content_margin_right = 20.0
+content_margin_bottom = 14.0
+texture = ExtResource("13_red_flat")
+texture_margin_left = 14.0
+texture_margin_top = 14.0
+texture_margin_right = 14.0
+texture_margin_bottom = 14.0
 
 [node name="GameScreen" type="Control" unique_id=1085134252]
 layout_mode = 3
@@ -20,10 +99,10 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 60
-theme_override_constants/margin_top = 16
-theme_override_constants/margin_right = 60
-theme_override_constants/margin_bottom = 16
+theme_override_constants/margin_left = 72
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 72
+theme_override_constants/margin_bottom = 12
 
 [node name="Columns" type="HBoxContainer" parent="MarginContainer" unique_id=1593317465]
 layout_mode = 2
@@ -69,29 +148,33 @@ theme_override_constants/separation = 8
 
 [node name="ProgressTitle" type="Label" parent="MarginContainer/Columns/LeftPanel/VBoxContainer/Meters"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.36078432, 0.3882353, 0.47843137, 1)
+theme_override_font_sizes/font_size = 15
 text = "PROGRESS"
 
 [node name="SongProgress" type="ProgressBar" parent="MarginContainer/Columns/LeftPanel/VBoxContainer/Meters" unique_id=629651602]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 18)
+custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 show_percentage = false
 
 [node name="TimeLabel" type="Label" parent="MarginContainer/Columns/LeftPanel/VBoxContainer/Meters" unique_id=369150415]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_colors/font_color = Color(0.36078432, 0.3882353, 0.47843137, 1)
+theme_override_font_sizes/font_size = 18
 text = "0:00 / 0:00"
 horizontal_alignment = 2
 
 [node name="SignalTitle" type="Label" parent="MarginContainer/Columns/LeftPanel/VBoxContainer/Meters"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.36078432, 0.3882353, 0.47843137, 1)
+theme_override_font_sizes/font_size = 15
 text = "SIGNAL"
 
 [node name="SignalBar" type="ProgressBar" parent="MarginContainer/Columns/LeftPanel/VBoxContainer/Meters" unique_id=1465785884]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 18)
+custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 value = 100.0
 show_percentage = false
@@ -146,7 +229,8 @@ theme_override_constants/separation = 12
 
 [node name="ScoreTitle" type="Label" parent="MarginContainer/Columns/RightPanel/VBoxContainer"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.36078432, 0.3882353, 0.47843137, 1)
+theme_override_font_sizes/font_size = 15
 text = "LIVE STATS"
 
 [node name="HSeparator" type="HSeparator" parent="MarginContainer/Columns/RightPanel/VBoxContainer"]
@@ -156,10 +240,47 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_bold")
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 32
 text = "SCORE: 0
 COMBO: 0
 ACC: 100.00%"
+
+[node name="HintsRow" type="HBoxContainer" parent="MarginContainer/Columns/RightPanel/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="KeyEsc" type="TextureRect" parent="MarginContainer/Columns/RightPanel/VBoxContainer/HintsRow"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+size_flags_vertical = 4
+modulate = Color(0.13333334, 0.14509805, 0.21176471, 1)
+texture = ExtResource("4_esc")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PauseHint" type="Label" parent="MarginContainer/Columns/RightPanel/VBoxContainer/HintsRow"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.36078432, 0.3882353, 0.47843137, 1)
+theme_override_font_sizes/font_size = 16
+text = "PAUSE"
+
+[node name="KeyR" type="TextureRect" parent="MarginContainer/Columns/RightPanel/VBoxContainer/HintsRow"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+size_flags_vertical = 4
+modulate = Color(0.13333334, 0.14509805, 0.21176471, 1)
+texture = ExtResource("5_key_r")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="RetryHint" type="Label" parent="MarginContainer/Columns/RightPanel/VBoxContainer/HintsRow"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.36078432, 0.3882353, 0.47843137, 1)
+theme_override_font_sizes/font_size = 16
+text = "RETRY"
 
 [node name="PauseOverlay" type="PanelContainer" parent="." unique_id=799002885]
 unique_name_in_owner = true
@@ -171,32 +292,67 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_pause_backdrop")
 
-[node name="PauseMenu" type="VBoxContainer" parent="PauseOverlay" unique_id=1552374622]
-custom_minimum_size = Vector2(320, 0)
+[node name="PauseCard" type="PanelContainer" parent="PauseOverlay"]
+custom_minimum_size = Vector2(420, 0)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
+
+[node name="PauseMenu" type="VBoxContainer" parent="PauseOverlay/PauseCard" unique_id=1552374622]
+layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="PausedTitle" type="Label" parent="PauseOverlay/PauseMenu" unique_id=1686268304]
+[node name="PausedTitle" type="Label" parent="PauseOverlay/PauseCard/PauseMenu" unique_id=1686268304]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_bold")
-theme_override_font_sizes/font_size = 48
+theme_override_font_sizes/font_size = 42
 text = "PAUSED"
 horizontal_alignment = 1
 
-[node name="BtnResume" type="Button" parent="PauseOverlay/PauseMenu" unique_id=761515092]
+[node name="BtnResume" type="Button" parent="PauseOverlay/PauseCard/PauseMenu" unique_id=761515092]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_constants/icon_max_width = 20
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBoxTexture_pause_green")
+theme_override_styles/hover = SubResource("StyleBoxTexture_pause_green")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_pause_green_pressed")
 text = "Resume"
+icon = ExtResource("6_play")
 
-[node name="BtnRetry" type="Button" parent="PauseOverlay/PauseMenu" unique_id=94791772]
+[node name="BtnRetry" type="Button" parent="PauseOverlay/PauseCard/PauseMenu" unique_id=94791772]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
+theme_override_colors/font_color = Color(0.13333334, 0.14509805, 0.21176471, 1)
+theme_override_colors/font_focus_color = Color(0.13333334, 0.14509805, 0.21176471, 1)
+theme_override_colors/font_hover_color = Color(0.13333334, 0.14509805, 0.21176471, 1)
+theme_override_colors/font_pressed_color = Color(0.13333334, 0.14509805, 0.21176471, 1)
+theme_override_constants/icon_max_width = 20
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBoxTexture_pause_yellow")
+theme_override_styles/hover = SubResource("StyleBoxTexture_pause_yellow")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_pause_yellow_pressed")
 text = "Retry"
+icon = ExtResource("7_repeat")
 
-[node name="BtnQuit" type="Button" parent="PauseOverlay/PauseMenu" unique_id=313782055]
+[node name="BtnQuit" type="Button" parent="PauseOverlay/PauseCard/PauseMenu" unique_id=313782055]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBoxTexture_pause_red")
+theme_override_styles/hover = SubResource("StyleBoxTexture_pause_red")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_pause_red_pressed")
 text = "Quit"

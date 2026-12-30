@@ -15,7 +15,6 @@ const EDGE_PAD := 20.0
 var _needle_tween: Tween
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(0, 90)
 	queue_redraw()
 
 func set_frequency(freq: float, animate: bool = true) -> void:
@@ -36,7 +35,7 @@ func _draw() -> void:
 	if w <= 0:
 		return
 	
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.996, 0.976, 0.929, 1))
+	draw_rect(Rect2(Vector2.ZERO, size), Color("#1e2230"))
 	
 	var font := LABEL_FONT
 	for i in range(41):
@@ -46,18 +45,18 @@ func _draw() -> void:
 		var is_mid := not is_major and is_equal_approx(f, round(f))
 		
 		var tick_h := 24 if is_major else(16 if is_mid else 10)
-		var tick_col := Color(0.17, 0.15, 0.13) if is_major else Color(0.52, 0.47, 0.42)
+		var tick_col := Color("#dadce7") if is_major else Color("#6e738c")
 		draw_line(Vector2(x, h - tick_h), Vector2(x, h), tick_col, 2 if is_major else 1)
 		
 		if is_major:
 			var label := str(int(f))
-			draw_string(font, Vector2(x - 18.0, h - 32.0), label, HORIZONTAL_ALIGNMENT_CENTER, 36.0, 14, Color(0.17, 0.15, 0.13))
+			draw_string(font, Vector2(x - 18.0, h - 32.0), label, HORIZONTAL_ALIGNMENT_CENTER, 36.0, 14, Color("#dadce7"))
 	
 	for s in stations:
 		var sx := _freq_to_x(s)
-		draw_circle(Vector2(sx, 16), 4, Color(1.0, 0.62, 0.45))
+		draw_circle(Vector2(sx, 16), 4.5, Color("#ffcc00"))
 	
 	var nx := _freq_to_x(needle_freq)
-	draw_line(Vector2(nx, 4), Vector2(nx, h), Color(0.95, 0.42, 0.36), 3)
+	draw_line(Vector2(nx, 4), Vector2(nx, h), Color("#ee2747"), 3.5)
 
-	draw_rect(Rect2(Vector2.ZERO, size), Color("#1a1816"), false, 3.0)
+	draw_rect(Rect2(Vector2.ZERO, size), Color("#1c9fd7"), false, 3.0)

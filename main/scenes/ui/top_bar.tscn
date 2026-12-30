@@ -3,36 +3,79 @@
 [ext_resource type="Script" uid="uid://b44rvb6t56jpd" path="res://scripts/dial.gd" id="1_dial"]
 [ext_resource type="FontFile" uid="uid://br8c5r17e18vo" path="res://assets/fonts/EBGaramond-Bold.ttf" id="2_bold"]
 [ext_resource type="Script" uid="uid://byr844obkgb17" path="res://scripts/top_bar.gd" id="3_topbar"]
-[ext_resource type="Texture2D" path="res://assets/radiostickers/antenna.png" id="4_antenna"]
+[ext_resource type="Texture2D" path="res://assets/sprites/stickers/antenna.png" id="4_antenna"]
+[ext_resource type="Script" path="res://scripts/gear_icon.gd" id="5_gear"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney/ui-pack/png/grey/double/button_square_depth_flat.png" id="6_sq_normal"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney/ui-pack/png/yellow/double/button_square_depth_flat.png" id="7_sq_hover"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney/ui-pack/png/yellow/double/button_square_flat.png" id="8_sq_pressed"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney/ui-pack/png/red/double/button_rectangle_flat.png" id="9_badge"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_badge"]
-content_margin_left = 10.0
-content_margin_top = 4.0
-content_margin_right = 10.0
-content_margin_bottom = 4.0
-bg_color = Color(1, 0.23137255, 0.23137255, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
+[sub_resource type="AtlasTexture" id="AtlasTexture_antenna"]
+atlas = ExtResource("4_antenna")
+region = Rect2(107, 12, 830, 993)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_antenna"]
-content_margin_left = 6.0
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_badge"]
+content_margin_left = 16.0
 content_margin_top = 6.0
-content_margin_right = 6.0
+content_margin_right = 16.0
 content_margin_bottom = 6.0
-bg_color = Color(0.95686275, 0.92156863, 0.8509804, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
+texture = ExtResource("9_badge")
+texture_margin_left = 14.0
+texture_margin_top = 14.0
+texture_margin_right = 14.0
+texture_margin_bottom = 14.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_antenna"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_topbar"]
+content_margin_left = 28.0
+content_margin_top = 10.0
+content_margin_right = 28.0
+content_margin_bottom = 12.0
+bg_color = Color(0.95686275, 0.9607843, 0.98039216, 1)
+border_width_bottom = 4
+border_color = Color(0.59607846, 0.6039216, 0.6862745, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_sq_normal"]
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 14.0
+texture = ExtResource("6_sq_normal")
+texture_margin_left = 20.0
+texture_margin_top = 20.0
+texture_margin_right = 20.0
+texture_margin_bottom = 26.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_sq_hover"]
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 14.0
+texture = ExtResource("7_sq_hover")
+texture_margin_left = 20.0
+texture_margin_top = 20.0
+texture_margin_right = 20.0
+texture_margin_bottom = 26.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_sq_pressed"]
+content_margin_left = 10.0
+content_margin_top = 12.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+texture = ExtResource("8_sq_pressed")
+texture_margin_left = 20.0
+texture_margin_top = 20.0
+texture_margin_right = 20.0
+texture_margin_bottom = 20.0
 
 [node name="TopBar" type="PanelContainer" unique_id=1065217941]
-custom_minimum_size = Vector2(0, 76)
+custom_minimum_size = Vector2(0, 84)
 anchors_preset = 10
 anchor_right = 1.0
-offset_bottom = 76.0
+offset_bottom = 84.0
 grow_horizontal = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_topbar")
 script = ExtResource("3_topbar")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=618134312]
@@ -42,18 +85,18 @@ theme_override_constants/separation = 24
 [node name="TitleLabel" type="Label" parent="HBoxContainer" unique_id=1806932219]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("2_bold")
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 32
 text = "type-shit"
 
 [node name="AntennaBadge" type="PanelContainer" parent="HBoxContainer"]
 layout_mode = 2
 size_flags_vertical = 4
-theme_override_styles/panel = SubResource("StyleBoxFlat_antenna")
+theme_override_styles/panel = SubResource("StyleBoxEmpty_antenna")
 
 [node name="Antenna" type="TextureRect" parent="HBoxContainer/AntennaBadge"]
-custom_minimum_size = Vector2(44, 44)
+custom_minimum_size = Vector2(44, 52)
 layout_mode = 2
-texture = ExtResource("4_antenna")
+texture = SubResource("AtlasTexture_antenna")
 expand_mode = 1
 stretch_mode = 5
 
@@ -61,17 +104,17 @@ stretch_mode = 5
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 4
-theme_override_styles/panel = SubResource("StyleBoxFlat_badge")
+theme_override_styles/panel = SubResource("StyleBoxTexture_badge")
 
 [node name="Label" type="Label" parent="HBoxContainer/StatusBadge" unique_id=1014884046]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.05490196, 0.05490196, 0.07058824, 1)
-theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 15
 text = "ON AIR"
 
 [node name="Dial" type="Control" parent="HBoxContainer" unique_id=847847005]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 64)
+custom_minimum_size = Vector2(0, 62)
 layout_mode = 2
 size_flags_horizontal = 3
 script = ExtResource("1_dial")
@@ -79,13 +122,32 @@ script = ExtResource("1_dial")
 [node name="SignalLabel" type="Label" parent="HBoxContainer" unique_id=12448116]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 19
 text = "SIGNAL 98% · STEREO"
 
 [node name="BtnSettings" type="Button" parent="HBoxContainer" unique_id=23480789]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(64, 64)
+custom_minimum_size = Vector2(58, 58)
 layout_mode = 2
+size_flags_vertical = 4
 tooltip_text = "Settings"
-theme_override_font_sizes/font_size = 26
-text = "⚙"
 focus_mode = 0
+theme_override_styles/normal = SubResource("StyleBoxTexture_sq_normal")
+theme_override_styles/hover = SubResource("StyleBoxTexture_sq_hover")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_sq_pressed")
+
+[node name="Gear" type="Control" parent="HBoxContainer/BtnSettings"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -14.0
+offset_top = -16.0
+offset_right = 14.0
+offset_bottom = 12.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("5_gear")

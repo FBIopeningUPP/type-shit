@@ -1,5 +1,12 @@
 extends Node
 
+const SFX_CLICK := preload("res://assets/third_party/kenney/ui-pack/sounds/click-a.ogg")
+const SFX_SWITCH := preload("res://assets/third_party/kenney/ui-pack/sounds/switch-a.ogg")
+const SFX_TAP := preload("res://assets/third_party/kenney/ui-pack/sounds/tap-a.ogg")
+const SFX_TAP_HOLD := preload("res://assets/third_party/kenney/ui-pack/sounds/tap-b.ogg")
+const SFX_MISS := preload("res://assets/third_party/kenney/ui-pack/sounds/click-b.ogg")
+const LANE_PITCH := [1.0, 1.18, 1.33, 1.5]
+
 signal beat(beat_number:int)
 signal song_finished
 
@@ -16,9 +23,8 @@ var _audio_started: bool = false
 
 @onready var player: AudioStreamPlayer = AudioStreamPlayer.new()
 @onready var sfx_player: AudioStreamPlayer = AudioStreamPlayer.new()
+@onready var ui_player: AudioStreamPlayer = AudioStreamPlayer.new()
 @onready var miss_player: AudioStreamPlayer = AudioStreamPlayer.new()
-var _lane_wavs: Array[AudioStreamWAV] = []
-var _tune_wav: AudioStreamWAV
 
 signal live_onset(target_time: float, is_heavy: bool)
 
@@ -26,13 +32,14 @@ signal live_onset(target_time: float, is_heavy: bool)
 var _spectrum: AudioEffectSpectrumAnalyzerInstance
 var _spec_history: Array[float] = []
 var _last_live_onset: float = -1
-var _miss_wav: AudioStreamWAV
 func _ready() -> void:
 	add_child(player)
 	player.finished.connect(_on_player_finished)
 	player.bus = &"Music"
 	add_child(sfx_player)
 	sfx_player.bus = &"SFX"
+	add_child(ui_player)
+	ui_player.bus = &"SFX"
 	add_child(miss_player)
 	miss_player.bus = &"SFX"
 	add_child(lookahead_player)
@@ -40,10 +47,11 @@ func _ready() -> void:
 	var bus_idx := AudioServer.get_bus_index(&"Analysis")
 	if bus_idx != -1:
 		_spectrum = AudioServer.get_bus_effect_instance(bus_idx, 0) as AudioEffectSpectrumAnalyzerInstance
-	_tune_wav = _make_click_wav(320, 0.06, true)
-	for freq in [523.25, 659.25, 783.99, 1046]:
-		_lane_wavs.append(_make_click_wav(freq, 0.04))
-	_miss_wav = _make_click_wav(110, 0.09, true)
+	get_tree().node_added.connect(_on_node_added)
+
+func _on_node_added(node: Node) -> void:
+	if node is BaseButton and node.has_signal("pressed") and not node.pressed.is_connected(play_ui_click):
+		node.pressed.connect(play_ui_click)
 func play_song(stream: AudioStream, song_bpm: float = 120, offset_ms: float = 0, p_lead_in: float = 2) -> void:
 	bpm = song_bpm
 	sec_per_beat = 60 / bpm
@@ -93,7 +101,7 @@ func _process(delta: float) -> void:
 		var energy := bass * 1.4 + mid
 		var avg := 0.001
 		if not _spec_history.is_empty():
-			var s := 0
+			var s := 0.0
 			for h in _spec_history:
 				s += h
 			avg = maxf(s / _spec_history.size(), 0.002)
@@ -117,29 +125,26 @@ func _on_player_finished() -> void:
 	song_finished.emit()
 	
 func play_hit_sfx(lane: int = 0) -> void:
-	sfx_player.stream = _lane_wavs[lane % 4]
+	sfx_player.stream = SFX_TAP
+	sfx_player.pitch_scale = LANE_PITCH[lane % LANE_PITCH.size()]
+	sfx_player.play()
+
+func play_hold_sfx(lane: int = 0) -> void:
+	sfx_player.stream = SFX_TAP_HOLD
+	sfx_player.pitch_scale = LANE_PITCH[lane % LANE_PITCH.size()] * 0.94
 	sfx_player.play()
 
 func play_tune_sfx() -> void:
-	sfx_player.stream = _tune_wav
-	sfx_player.play()
+	ui_player.stream = SFX_SWITCH
+	ui_player.pitch_scale = 1.0
+	ui_player.play()
 
-func _make_click_wav(freq: float, duration_sec: float, noisy: bool = false) -> AudioStreamWAV:
-	var rate := 22050
-	var count := int(rate * duration_sec)
-	var bytes := PackedByteArray()
-	bytes.resize(count * 2)
-	for i in range(count):
-		var t := float(i) / rate
-		var env := 1 - (float(i) / count)
-		var sample := randf_range(-.4, .4) if noisy else sin(TAU * freq * t) * 0.45
-		bytes.encode_s16(i * 2, int(clampf(sample * env, -1, 1) * 32767))
-	var wav := AudioStreamWAV.new()
-	wav.format = AudioStreamWAV.FORMAT_16_BITS
-	wav.mix_rate = rate
-	wav.data = bytes
-	return wav
+func play_ui_click() -> void:
+	ui_player.stream = SFX_CLICK
+	ui_player.pitch_scale = 1.0
+	ui_player.play()
 
 func play_miss_sfx() -> void:
-	miss_player.stream = _miss_wav
+	miss_player.stream = SFX_MISS
+	miss_player.pitch_scale = 0.55
 	miss_player.play()
