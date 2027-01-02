@@ -7,7 +7,6 @@ the idea is pretty simple. tune into a station, start playing and try to keep th
 has 4 lanes, tap and hold notes, a few different stations and some other stuff to mess around with.
 
 ![](image.png)
-
 - **play in browser:** https://fbiopeningup.itch.io/type-shit
 - **linux:** grab the build from itch and run `type-shit.x86_64`
 
