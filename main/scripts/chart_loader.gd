@@ -1,96 +1,69 @@
 class_name ChartLoader
 extends RefCounted
 
-const MIN_SAME_LANE_GAP_SEC := 0.09
+const MIN_LANE_GAP := 0.09
 
-static func resolve_chart_path(song_id_or_path: String) -> String:
-	if song_id_or_path.begins_with("res://") or song_id_or_path.begins_with("user://"):
-		if song_id_or_path.begins_with("res://charts/"):
-			var file_name := song_id_or_path.get_file()
-			var user_override := "user://charts/" + file_name
-			if FileAccess.file_exists(user_override):
-				return user_override
-		return song_id_or_path
-	var user_path := "user://charts/%s.json" % song_id_or_path
+static func resolve_path(id_or_path: String) -> String:
+	var file := id_or_path.get_file() if id_or_path.begins_with("res://charts/") else id_or_path + ".json"
+	var user_path := "user://charts/" + file
 	if FileAccess.file_exists(user_path):
 		return user_path
-	return "res://charts/%s.json" % song_id_or_path
+	if id_or_path.begins_with("res://") or id_or_path.begins_with("user://"):
+		return id_or_path
+	return "res://charts/" + file
 
-static func load_chart(song_id_or_path: String) -> Dictionary:
-	var path := resolve_chart_path(song_id_or_path)
+static func load_chart(id_or_path: String) -> Dictionary:
+	var path := resolve_path(id_or_path)
 	if not FileAccess.file_exists(path):
-		push_error("Chart file not found: " + path)
+		push_warning("Missing chart: " + path)
 		return {}
-	var file := FileAccess.open(path, FileAccess.READ)
-	var parsed: Variant = JSON.parse_string(file.get_as_text())
-	if typeof(parsed) != TYPE_DICTIONARY:
-		push_error("Invalid chart JSON: " + path)
+	var raw = JSON.parse_string(FileAccess.open(path, FileAccess.READ).get_as_text())
+	if typeof(raw) != TYPE_DICTIONARY:
+		push_warning("Bad chart JSON: " + path)
 		return {}
-	var raw: Dictionary = parsed
-	var chart := {
+	
+	var diffs: Array = []
+	for d in raw.get("difficulties", []):
+		if typeof(d) != TYPE_DICTIONARY:
+			continue
+		var label := str(d.get("name", "Normal"))
+		diffs.append({
+			"name": label,
+			"level": int(d.get("level", 1)),
+			"notes": _read_notes(d.get("notes", []), path, label),
+		})
+	return {
 		"version": int(raw.get("version", 1)),
 		"song_id": str(raw.get("song_id", path.get_file().get_basename())),
 		"title": str(raw.get("title", "Untitled")),
 		"artist": str(raw.get("artist", "Unknown")),
 		"audio": str(raw.get("audio", "")),
-		"bpm": float(raw.get("bpm", 120)),
-		"offset_ms": float(raw.get("offset_ms", 0)),
+		"bpm": float(raw.get("bpm", 120.0)),
+		"offset_ms": float(raw.get("offset_ms", 0.0)),
 		"auto": bool(raw.get("auto", false)),
-		"difficulties": [],
+		"difficulties": diffs,
 		"source_path": path,
 	}
-	
-	if raw.has("difficulties") and raw["difficulties"] is Array:
-		for diff_raw in raw["difficulties"]:
-			if typeof(diff_raw) != TYPE_DICTIONARY:
-				continue
-			var notes := _parse_and_validate_notes(diff_raw.get("notes", []), path, str(diff_raw.get("name", "Normal")))
-			chart["difficulties"].append({
-				"name": str(diff_raw.get("name", "Normal")),
-				"level": int(diff_raw.get("level", 1)),
-				"notes": notes,
-			})
-	elif raw.has("notes") and raw["notes"] is Array:
-		var notes := _parse_and_validate_notes(raw["notes"], path, "Normal")
-		chart["difficulties"].append({
-			"name": "Normal",
-			"level": 1,
-			"notes": notes,
-		})
-	
-	return chart
 
-static func _parse_and_validate_notes(raw_notes: Array, path: String, diff_name: String) -> Array[NoteData]:
+static func _read_notes(raw_notes: Array, path: String, label: String) -> Array[NoteData]:
 	var notes: Array[NoteData] = []
-	var was_unsorted := false
-	var prev_time := -1.0
+	var prev_t := -1.0
+	var needs_sort := false
 	for item in raw_notes:
 		if typeof(item) != TYPE_DICTIONARY:
 			continue
-		var t_sec := float(item["t"]) / 1000 if item.has("t") else float(item.get("time", 0))
-		var dur_sec := float(item.get("len", 0.0)) / 1000.0 if item.has("len") or item.has("t") else float(item.get("duration", 0.0))
-		var lane := int(item.get("lane", 0))
-		if lane < 0 or lane > 3:
-			push_warning("[%s - %s] Invalid lane %d at %.3fs (clamped to 0..3)" % [path, diff_name, lane, t_sec])
-			lane = clampi(lane, 0, 3)
-		if dur_sec < 0:
-			push_warning("[%s - %s] Negative hold length %.3fs at %.3fs (reset to 0)" % [path, diff_name, dur_sec, t_sec])
-			dur_sec = 0
-		if t_sec < prev_time:
-			was_unsorted = true
-		prev_time = t_sec
-		notes.append(NoteData.new(t_sec, lane, dur_sec))
-	if was_unsorted:
-		push_warning("[%s - %s] Notes were unsorted; sorting by time" % [path, diff_name])
+		var t := float(item.get("t", 0.0)) / 1000.0
+		var dur := maxf(float(item.get("len", 0.0)) / 1000.0, 0.0)
+		var lane := clampi(int(item.get("lane", 0)), 0, 3)
+		if t < prev_t:
+			needs_sort = true
+		prev_t = t
+		notes.append(NoteData.new(t, lane, dur))
+	if needs_sort:
 		notes.sort_custom(func(a: NoteData, b: NoteData): return a.time < b.time)
-	
-	var last_lane_time := [-1, -1, -1, -1]
+	var last_by_lane := [-1.0, -1.0, -1.0, -1.0]
 	for n in notes:
-		if last_lane_time[n.lane] >= 0 and (n.time - last_lane_time[n.lane]) < MIN_SAME_LANE_GAP_SEC:
-			push_warning("[%s - %s] Lane %d notes too close (%.0fms < 90ms) at %.3fs" % [
-				path, diff_name, n.lane, (n.time - last_lane_time[n.lane]) * 1000, n.time
-			])
-		last_lane_time[n.lane] = n.time
+		if last_by_lane[n.lane] >= 0.0 and n.time - last_by_lane[n.lane] < MIN_LANE_GAP:
+			push_warning("[%s / %s] lane %d doubled at %.2fs" % [path.get_file(), label, n.lane, n.time])
+		last_by_lane[n.lane] = n.time
 	return notes
-	
-	
