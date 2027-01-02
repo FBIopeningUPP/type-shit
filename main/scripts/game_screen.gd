@@ -1,15 +1,10 @@
 extends Control
 
-const JUDGMENT_POINTS := {
-	"marvelous": 300,
-	"perfect": 300,
-	"great": 200,
-	"good": 100,
-	"miss": 0,
-}
+signal change_screen(screen_name: String)
 
+const JUDGMENT_POINTS := {"marvelous": 300, "perfect": 300, "great": 200, "good": 100, "miss": 0}
+const JUDGMENT_WEIGHT := {"marvelous": 1.0, "perfect": 1.0, "great": 0.6667, "good": 0.3333, "miss": 0.0}
 const DIFF_RANK := {"Easy": 0, "Normal": 1, "Hard": 2, "Expert": 3}
-
 const JUDGMENT_COLORS := {
 	"marvelous": Color("#ffcc00"),
 	"perfect": Color("#1c9fd7"),
@@ -17,22 +12,11 @@ const JUDGMENT_COLORS := {
 	"good": Color("#b8c2d8"),
 	"miss": Color("#ee2747"),
 }
-
-const JUDGMENT_WEIGHT := {
-	"marvelous": 1,
-	"perfect": 1,
-	"great": 0.6667,
-	"good": 0.3333,
-	"miss": 0,
-}
-
 const SIGNAL_BAR_TEX := [
 	preload("res://assets/third_party/kenney/ui-pack/png/red/default/slide_horizontal_color_section.png"),
 	preload("res://assets/third_party/kenney/ui-pack/png/yellow/default/slide_horizontal_color_section.png"),
 	preload("res://assets/third_party/kenney/ui-pack/png/green/default/slide_horizontal_color_section.png"),
 ]
-
-signal change_screen(screen_name: String)
 
 @onready var pause_overlay: Control = %PauseOverlay
 @onready var score_label: Label = %ScoreLabel
@@ -40,24 +24,36 @@ signal change_screen(screen_name: String)
 @onready var song_progress: ProgressBar = %SongProgress
 @onready var judgment_label: Label = %JudgmentLabel
 @onready var signal_bar: ProgressBar = %SignalBar
-var signal_strength: float = 100
-var chart_end_time: float = -1
-var _judgment_tween: Tween
+
+var signal_strength: float = 100.0
+var chart_end_time: float = -1.0
 var combo: int = 0
 var total_notes_judged: int = 0
-var weighted_sum: float = 0
+var weighted_sum: float = 0.0
+var _judgment_tween: Tween
 var _resuming: bool = false
 var _bar_state: int = -1
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	GameState.reset_results()
 	highway.note_judged.connect(_on_note_judged)
 	highway.hold_tick.connect(func(): GameState.score += 50; Conductor.play_hold_sfx(); _update_hud())
 	highway.hold_broken.connect(_on_hold_broken)
-	_update_hud()
 	Conductor.song_finished.connect(_on_song_finished)
 	Conductor.beat.connect(_on_beat)
+	_update_hud()
+	_start_track()
+	_update_signal_skin()
 	
+	%StationFreqLabel.text = "FM %.1f" % GameState.selected_freq
+	%StationNameLabel.text = GameState.selected_station_name
+	pause_overlay.visible = false
+	%BtnResume.pressed.connect(_resume_with_countdown)
+	%BtnRetry.pressed.connect(func(): get_tree().paused = false; change_screen.emit("game"))
+	%BtnQuit.pressed.connect(func(): get_tree().paused = false; _leave_to_menu("tune"))
+
+func _start_track() -> void:
 	var notes: Array = []
 	var bpm := GameState.song_bpm
 	var offset_ms := GameState.audio_offset_ms
@@ -70,71 +66,39 @@ func _ready() -> void:
 		var diffs: Array = chart.get("difficulties", [])
 		if diffs.is_empty():
 			return
-		var chosen: Dictionary = _pick_difficulty(diffs, GameState.selected_difficulty)
-		notes = chosen.get("notes", [])
-		bpm = float(chart.get("bpm", 120))
-		offset_ms += float(chart.get("offset_ms", 0))
+		notes = _pick_difficulty(diffs, GameState.selected_difficulty).get("notes", [])
+		bpm = float(chart.get("bpm", 120.0))
+		offset_ms += float(chart.get("offset_ms", 0.0))
 		if play_stream == null and str(chart.get("audio", "")) != "":
 			play_stream = load(str(chart["audio"]))
 		%SongTitleLabel.text = str(chart.get("title", GameState.song_title))
-	elif GameState.song_stream != null:
-		if GameState.song_stream is AudioStreamWAV:
-			notes = BeatmapGenerator.generate(
-				GameState.song_stream,
-				GameState.sensitivity,
-				GameState.min_gap_ms,
-				bpm
-			)
-		else:
-			Conductor.live_onset.connect(highway.spawn_live_onset)
-	
-	_update_signal_skin()
+	elif GameState.song_stream is AudioStreamWAV:
+		notes = BeatmapGenerator.generate(GameState.song_stream, GameState.sensitivity, GameState.min_gap_ms, bpm)
+		bpm = GameState.song_bpm
+	else:
+		Conductor.live_onset.connect(highway.spawn_live_onset)
 	highway.load_notes(notes)
 	if not notes.is_empty():
 		var last: NoteData = notes[-1]
 		chart_end_time = last.time + last.duration + 1.5
 	Conductor.play_song(play_stream, bpm, offset_ms)
-	
-	%StationFreqLabel.text = "FM %.1f" % GameState.selected_freq
-	%StationNameLabel.text = GameState.selected_station_name
-	
-	process_mode = Node.PROCESS_MODE_ALWAYS
-	pause_overlay.visible = false
-	%BtnResume.pressed.connect(_resume_with_countdown)
-	%BtnRetry.pressed.connect(func():
-		get_tree().paused = false
-		change_screen.emit("game")
-	)
-	%BtnQuit.pressed.connect(func():
-		get_tree().paused = false
-		if GameState.return_to_editor:
-			GameState.return_to_editor = false
-			GameState.test_chart_path = ""
-			change_screen.emit("editor")
-		else:
-			change_screen.emit("tune")
-	)
 
 func _process(_delta: float) -> void:
-	if Conductor.is_playing and Conductor.player.stream:
+	if not Conductor.is_playing:
+		return
+	if Conductor.player.stream:
 		var length := Conductor.player.stream.get_length()
 		if length > 0:
-			var pos := clampf(Conductor.song_position, 0.0, length)
-			song_progress.value = (pos / length) * 100.0
-			if signal_strength < 35:
-				%StationFreqLabel.modulate.a = 0.7 + randf() * 0.3
-			else:
-				%StationFreqLabel.modulate.a = 1
+			var pos := clampf(Conductor.song_position, 0, length)
+			song_progress.value = (pos / length) * 100
+			%StationFreqLabel.modulate.a = 0.7 + randf() * 0.3 if signal_strength < 35.0 else 1.0
 			%TimeLabel.text = "%d:%02d / %d:%02d" % [int(pos) / 60, int(pos) % 60, int(length) / 60, int(length) % 60]
-	elif Conductor.is_playing and chart_end_time > 0 and Conductor.song_position >= chart_end_time:
+	elif chart_end_time > 0 and Conductor.song_position >= chart_end_time:
 		_on_song_finished()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
-		if get_tree().paused:
-			_resume_with_countdown()
-		else:
-			_toggle_pause()
+		_resume_with_countdown() if get_tree().paused else _toggle_pause()
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
 		get_tree().paused = false
 		change_screen.emit("game")
@@ -151,56 +115,74 @@ func _toggle_pause() -> void:
 		Conductor.player.stream_paused = paused
 		Conductor.lookahead_player.stream_paused = paused
 
-func _on_song_finished() -> void:
-	GameState.last_signal = signal_strength
+func _leave_to_menu(fallback: String) -> void:
 	if GameState.return_to_editor:
 		GameState.return_to_editor = false
 		GameState.test_chart_path = ""
 		change_screen.emit("editor")
 	else:
-		change_screen.emit("results")
-
-func _on_note_judged(judgement: String, lane: int, offset_ms: float = 0) -> void:
-	GameState.judgments[judgement] += 1
-	total_notes_judged += 1
-	weighted_sum += JUDGMENT_WEIGHT[judgement]
-	var is_hard := GameState.selected_difficulty == "Hard"
-	if judgement == "miss":
-		combo = 0
-		signal_strength = maxf(signal_strength - 10, 0)
-		Conductor.play_miss_sfx()
-	else:
-		combo += 1
-		GameState.max_combo = max(GameState.max_combo, combo)
-		signal_strength = minf(signal_strength + 2, 100)
-		Conductor.play_hit_sfx(lane)
+		change_screen.emit(fallback)
+func _on_song_finished() -> void:
+	GameState.last_signal = signal_strength
+	_leave_to_menu("results")
+	
+func _apply_signal(delta: float) -> bool:
+	signal_strength = clampf(signal_strength + delta, 0.0, 100.0)
 	signal_bar.value = signal_strength
 	_update_signal_skin()
 	_push_crt_static()
-	if judgement == "miss":
-		var tw := create_tween()
-		tw.tween_property(highway, "modulate", Color(1, 0.75, 0.755, 0.85), 0.04)
-		tw.tween_property(highway, "modulate", Color.WHITE, 0.14)
-	if signal_strength <= 0:
+	if signal_strength <= 0.0:
 		GameState.failed = true
 		_on_song_finished()
-		return
-	var multiplier: float = 1.0 + min(combo / 10, 4) * 0.25
-	GameState.score += int(JUDGMENT_POINTS[judgement] * multiplier)
+		return true
+	return false
+
+func _on_note_judged(judgement: String, lane: int, offset_ms: float = 0.0) -> void:
+	GameState.judgments[judgement] += 1
+	total_notes_judged += 1
+	weighted_sum += JUDGMENT_WEIGHT[judgement]
+	if judgement == "miss":
+		combo = 0
+		Conductor.play_miss_sfx()
+		var tw := create_tween()
+		tw.tween_property(highway, "modulate", Color(1.0, 0.75, 0.755, 0.85), 0.04)
+		tw.tween_property(highway, "modulate", Color.WHITE, 0.14)
+		if _apply_signal(-10.0):
+			return
+	else:
+		combo += 1
+		GameState.max_combo = maxi(GameState.max_combo, combo)
+		Conductor.play_hit_sfx(lane)
+		if _apply_signal(2.0):
+			return
+	var mult: float = 1.0 + mini(combo / 10, 4) * 0.25
+	GameState.score += int(JUDGMENT_POINTS[judgement] * mult)
+	GameState.accuracy = (weighted_sum / total_notes_judged) * 100.0
+	var tag := ""
+	if judgement in ["great", "good"] and absf(offset_ms) >= 5.0:
+		tag = "\nEARLY (%dms)" % int(offset_ms) if offset_ms < 0.0 else "\nLATE (+%dms)" % int(offset_ms)
+	_show_judgment(judgement.to_upper() + tag, JUDGMENT_COLORS.get(judgement, Color("#222536")))
+	_update_hud()
+
+func _on_hold_broken(_lane: int) -> void:
+	combo = 0
+	GameState.judgments["miss"] += 1
+	total_notes_judged == 1
 	GameState.accuracy = (weighted_sum / total_notes_judged) * 100
-	var timing_tag := ""
-	if judgement in ["great", "good"] and absf(offset_ms) >= 5:
-		timing_tag = "\nEARLY (%dms)" % int(offset_ms) if offset_ms < 0 else "\nLATE (+%dms)" % int(offset_ms)
-	judgment_label.text = judgement.to_upper() + timing_tag
-	judgment_label.add_theme_color_override("font_color", JUDGMENT_COLORS.get(judgement, Color("#222536")))
-	judgment_label.modulate.a = 1.0
+	Conductor.play_miss_sfx()
+	_update_hud()
+	_apply_signal(-6)
+
+func _show_judgements(text: String, color: Color) -> void:
+	judgment_label.text = text
+	judgment_label.add_theme_color_override("font_color", color)
+	judgment_label.modulate.a = 1
 	judgment_label.scale = Vector2(1.2, 1.2)
 	if _judgment_tween:
 		_judgment_tween.kill()
 	_judgment_tween = create_tween().set_parallel(true)
 	_judgment_tween.tween_property(judgment_label, "scale", Vector2.ONE, 0.12)
-	_judgment_tween.tween_property(judgment_label, "modulate:a", 0.0, 0.35).set_delay(0.15)
-	_update_hud()
+	_judgment_tween.tween_property(judgment_label, "modulate:a", 0, 0.35).set_delay(0.15)
 
 func _pick_difficulty(diffs: Array, wanted: String) -> Dictionary:
 	for d in diffs:
@@ -216,52 +198,28 @@ func _pick_difficulty(diffs: Array, wanted: String) -> Dictionary:
 			best = d
 	return best
 
-func _on_hold_broken(_lane: int) -> void:
-	combo = 0
-	GameState.judgments["miss"] += 1
-	total_notes_judged += 1
-	GameState.accuracy = (weighted_sum / total_notes_judged) * 100
-	signal_strength = maxf(signal_strength - 6, 0)
-	Conductor.play_miss_sfx()
-	signal_bar.value = signal_strength
-	_update_signal_skin()
-	_push_crt_static()
-	_update_hud()
-	if signal_strength <= 0:
-		GameState.failed = true
-		_on_song_finished()
-
 func _update_signal_skin() -> void:
-	var state := 2
-	if signal_strength < 35:
-		state = 0
-	elif signal_strength < 60:
-		state = 1
+	var state := 0 if signal_strength < 35 else (1 if signal_strength < 60 else 2)
 	if state == _bar_state:
 		return
 	_bar_state = state
 	var sb := StyleBoxTexture.new()
 	sb.texture = SIGNAL_BAR_TEX[state]
-	sb.texture_margin_left = 7.0
-	sb.texture_margin_right = 7.0
-	sb.content_margin_top = 8.0
-	sb.content_margin_bottom = 8.0
+	sb.texture_margin_left = 7
+	sb.texture_margin_right = 7
+	sb.content_margin_top = 8
+	sb.content_margin_bottom = 8
 	signal_bar.add_theme_stylebox_override("fill", sb)
 
 func _update_hud() -> void:
-	score_label.text = "SCORE\n%d\n\nCOMBO\n%d\n\nACCURACY\n%.2f%%" % [
-		GameState.score,
-		combo,
-		GameState.accuracy,
-	]
+	score_label.text = "SCORE\n%d\n\nCOMBO\n%d\n\nACCURACY\n%.2f%%" % [GameState.score, combo, GameState.accuracy]
 
 func _on_beat(_beat_num: int) -> void:
 	if not Conductor.is_playing or Conductor.song_position < 0:
 		return
-	var tw := create_tween()
 	%StationFreqLabel.scale = Vector2(1.06, 1.06)
-	tw.tween_property(%StationFreqLabel, "scale", Vector2.ONE, 0.15)
-
+	create_tween().tween_property($StationFreqLabel, "scale", Vector2.ONE, 0.15)
+	
 func _resume_with_countdown() -> void:
 	if _resuming or not get_tree().paused:
 		return
@@ -270,10 +228,10 @@ func _resume_with_countdown() -> void:
 	for n in [3, 2, 1]:
 		judgment_label.text = str(n)
 		judgment_label.add_theme_color_override("font_color", Color("#d32e1a"))
-		judgment_label.modulate.a = 1.0
+		judgment_label.modulate.a = 1
 		Conductor.play_hit_sfx(0)
 		await get_tree().create_timer(0.45, true).timeout
-	judgment_label.modulate.a = 0.0
+	judgment_label.modulate.a = 0
 	_resuming = false
 	_toggle_pause()
 
