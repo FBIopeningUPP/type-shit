@@ -35,7 +35,7 @@ func _draw() -> void:
 	if w <= 0:
 		return
 	
-	draw_rect(Rect2(Vector2.ZERO, size), Color("#1e2230"))
+	draw_rect(Rect2(Vector2.ZERO, size), Color("#fbf8ef"))
 	
 	var font := LABEL_FONT
 	for i in range(41):
@@ -44,19 +44,20 @@ func _draw() -> void:
 		var is_major := fmod(f, 2) == 0
 		var is_mid := not is_major and is_equal_approx(f, round(f))
 		
-		var tick_h := 24 if is_major else(16 if is_mid else 10)
-		var tick_col := Color("#dadce7") if is_major else Color("#6e738c")
-		draw_line(Vector2(x, h - tick_h), Vector2(x, h), tick_col, 2 if is_major else 1)
+		var tick_h := 22 if is_major else (14 if is_mid else 8)
+		var tick_col := Color("#1a1816") if is_major else Color("#8f8578")
+		draw_line(Vector2(x, h - tick_h), Vector2(x, h), tick_col, 2.5 if is_major else 1.2)
 		
 		if is_major:
 			var label := str(int(f))
-			draw_string(font, Vector2(x - 18.0, h - 32.0), label, HORIZONTAL_ALIGNMENT_CENTER, 36.0, 14, Color("#dadce7"))
-	
+			draw_string(font, Vector2(x - 18, h - 28), label, HORIZONTAL_ALIGNMENT_CENTER, 36, 15, Color("1a1816"))
+			
 	for s in stations:
 		var sx := _freq_to_x(s)
-		draw_circle(Vector2(sx, 16), 4.5, Color("#ffcc00"))
+		draw_circle(Vector2(sx, 14.0), 6.0, Color("#1a1816"))
+		draw_circle(Vector2(sx, 14.0), 4.0, Color("#f7dc6f"))
 	
 	var nx := _freq_to_x(needle_freq)
-	draw_line(Vector2(nx, 4), Vector2(nx, h), Color("#ee2747"), 3.5)
-
-	draw_rect(Rect2(Vector2.ZERO, size), Color("#1c9fd7"), false, 3.0)
+	draw_line(Vector2(nx, 3), Vector2(nx, h - 3), Color("#d32e1a"), 4)
+	
+	draw_rect(Rect2(Vector2.ZERO, size), Color("#1a1816"), false, 3)

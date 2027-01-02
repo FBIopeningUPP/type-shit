@@ -26,7 +26,6 @@ GameState="*uid://dm2p1xwxf1a17"
 window/size/viewport_width=1920
 window/size/viewport_height=1080
 window/stretch/mode="canvas_items"
-window/stretch/aspect="keep"
 
 [editor_plugins]
 
@@ -153,4 +152,4 @@ pause={
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
-environment/defaults/default_clear_color=Color(0.16862746, 0.1882353, 0.25882354, 1)
+environment/defaults/default_clear_color=Color(0.95686275, 0.93333333, 0.8627451, 1)

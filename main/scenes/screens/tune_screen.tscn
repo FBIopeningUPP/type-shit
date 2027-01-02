@@ -1,10 +1,7 @@
 [gd_scene format=3 uid="uid://b46ifqm2qdwo5"]
 
-[ext_resource type="Script" uid="uid://b44rvb6t56jpd" path="res://scripts/dial.gd" id="1_p062e"]
 [ext_resource type="Script" uid="uid://bktweaejaidc1" path="res://scripts/tune_screen.gd" id="2_tune"]
-[ext_resource type="FontFile" uid="uid://br8c5r17e18vo" path="res://assets/fonts/EBGaramond-Bold.ttf" id="3_bold"]
 [ext_resource type="Texture2D" path="res://assets/sprites/stickers/casette.png" id="4_cassette"]
-[ext_resource type="Texture2D" path="res://assets/sprites/stickers/antenna.png" id="12_antenna"]
 [ext_resource type="Texture2D" path="res://assets/third_party/kenney/input-prompts/keyboard-and-mouse/double/keyboard_d_outline.png" id="5_key_d"]
 [ext_resource type="Texture2D" path="res://assets/third_party/kenney/input-prompts/keyboard-and-mouse/double/keyboard_f_outline.png" id="6_key_f"]
 [ext_resource type="Texture2D" path="res://assets/third_party/kenney/input-prompts/keyboard-and-mouse/double/keyboard_j_outline.png" id="7_key_j"]
@@ -16,10 +13,6 @@
 [sub_resource type="AtlasTexture" id="AtlasTexture_cassette"]
 atlas = ExtResource("4_cassette")
 region = Rect2(183, 206, 581, 363)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_antenna"]
-atlas = ExtResource("12_antenna")
-region = Rect2(107, 12, 830, 993)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_start_normal"]
 content_margin_left = 20.0
@@ -72,28 +65,14 @@ theme_override_constants/separation = 18
 layout_mode = 2
 alignment = 1
 
-[node name="Title" type="Label" parent="MarginContainer/RootVBox/Header" unique_id=1636119226]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.95686275, 0.9607843, 0.98039216, 1)
-theme_override_fonts/font = ExtResource("3_bold")
-theme_override_font_sizes/font_size = 56
-text = "type-shit"
-
 [node name="BestScoreLabel" type="Label" parent="MarginContainer/RootVBox/Header" unique_id=675008305]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 4
-theme_override_colors/font_color = Color(0.85490197, 0.8627451, 0.90588236, 1)
+theme_override_colors/font_color = Color(0.10196078, 0.09411765, 0.08627451, 1)
 theme_override_font_sizes/font_size = 22
 text = "BEST: —"
 horizontal_alignment = 2
-
-[node name="Dial" type="Control" parent="MarginContainer/RootVBox" unique_id=353558473]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 82)
-layout_mode = 2
-script = ExtResource("1_p062e")
 
 [node name="BodyHBox" type="HBoxContainer" parent="MarginContainer/RootVBox" unique_id=349061154]
 layout_mode = 2
@@ -131,30 +110,6 @@ custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 theme_override_font_sizes/font_size = 21
 text = "93.7 FM — Upload a Song"
-
-[node name="StationsStickerLayer" type="Control" parent="MarginContainer/RootVBox/BodyHBox/StationsPanel"]
-layout_mode = 2
-mouse_filter = 2
-
-[node name="AntennaSticker" type="TextureRect" parent="MarginContainer/RootVBox/BodyHBox/StationsPanel/StationsStickerLayer"]
-layout_mode = 1
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -152.0
-offset_top = -176.0
-offset_right = -18.0
-offset_bottom = -16.0
-grow_horizontal = 0
-grow_vertical = 0
-rotation = 0.07
-pivot_offset = Vector2(67, 80)
-mouse_filter = 2
-texture = SubResource("AtlasTexture_antenna")
-expand_mode = 1
-stretch_mode = 5
 
 [node name="SetupPanel" type="PanelContainer" parent="MarginContainer/RootVBox/BodyHBox" unique_id=551699174]
 custom_minimum_size = Vector2(680, 0)
@@ -201,42 +156,6 @@ layout_mode = 2
 min_value = 40.0
 max_value = 400.0
 value = 120.0
-
-[node name="ScrollSpeedLabel" type="Label" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox/SlidersGrid"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 19
-text = "Scroll Speed: 650 px/s"
-
-[node name="ScrollSpeedSlider" type="HSlider" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox/SlidersGrid"]
-unique_name_in_owner = true
-layout_mode = 2
-min_value = 450.0
-max_value = 1200.0
-step = 25.0
-value = 650.0
-
-[node name="MusicVolLabel" type="Label" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox/SlidersGrid"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 19
-text = "Music Volume: 85%"
-
-[node name="MusicVolSlider" type="HSlider" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox/SlidersGrid"]
-unique_name_in_owner = true
-layout_mode = 2
-value = 85.0
-
-[node name="SfxVolLabel" type="Label" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox/SlidersGrid"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 19
-text = "SFX Volume: 85%"
-
-[node name="SfxVolSlider" type="HSlider" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox/SlidersGrid"]
-unique_name_in_owner = true
-layout_mode = 2
-value = 85.0
 
 [node name="Sep2" type="HSeparator" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox"]
 layout_mode = 2

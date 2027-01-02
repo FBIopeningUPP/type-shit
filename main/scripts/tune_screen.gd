@@ -1,32 +1,21 @@
 extends Control
 
 const PLAY_ICON := preload("res://assets/third_party/kenney/ui-pack/png/extra/default/icon_play_dark.png")
-const DIFF_DEPTH := {
-	"Easy": preload("res://assets/third_party/kenney/ui-pack/png/green/default/button_rectangle_depth_flat.png"),
-	"Normal": preload("res://assets/third_party/kenney/ui-pack/png/yellow/default/button_rectangle_depth_flat.png"),
-	"Hard": preload("res://assets/third_party/kenney/ui-pack/png/red/default/button_rectangle_depth_flat.png"),
-}
-const DIFF_FLAT := {
-	"Easy": preload("res://assets/third_party/kenney/ui-pack/png/green/default/button_rectangle_flat.png"),
-	"Normal": preload("res://assets/third_party/kenney/ui-pack/png/yellow/default/button_rectangle_flat.png"),
-	"Hard": preload("res://assets/third_party/kenney/ui-pack/png/red/default/button_rectangle_flat.png"),
+const INK := Color("#1a1816")
+const DIFF_COLORS := {
+	"Easy": Color("#8fd1a8"),
+	"Normal": Color("#f7dc6f"),
+	"Hard": Color("#f28b82")
 }
 
 signal change_screen(screen_name: String)
 
-@onready var dial: Control = %Dial
 @onready var card_upload: Button = %CardUpload
 @onready var file_dialog: FileDialog = %AudioFileDialog
 @onready var sensitivity_slider: HSlider = %SensitivitySlider
 @onready var sensitivity_label: Label = %SensitivityLabel
 @onready var min_gap_slider: HSlider = %MinGapSlider
 @onready var min_gap_label: Label = %MinGapLabel
-@onready var scroll_speed_slider: HSlider = %ScrollSpeedSlider
-@onready var scroll_speed_label: Label = %ScrollSpeedLabel
-@onready var music_vol_slider: HSlider = %MusicVolSlider
-@onready var music_vol_label: Label = %MusicVolLabel
-@onready var sfx_vol_slider: HSlider = %SfxVolSlider
-@onready var sfx_vol_label: Label = %SfxVolLabel
 @onready var btn_start: Button = %BtnStart
 @onready var best_score_label: Label = %BestScoreLabel
 @onready var preview_player: AudioStreamPlayer = %PreviewPlayer
@@ -49,34 +38,11 @@ func _ready() -> void:
 	_on_sensitivity_changed(sensitivity_slider.value)
 	_on_min_gap_changed(min_gap_slider.value)
 	
-	scroll_speed_slider.value = GameState.scroll_speed
-	music_vol_slider.value = GameState.music_volume
-	sfx_vol_slider.value = GameState.sfx_volume
-	scroll_speed_label.text = "Scroll Speed: %d px/s" % int(GameState.scroll_speed)
-	music_vol_label.text = "Music Volume: %d%%" % int(GameState.music_volume)
-	sfx_vol_label.text = "SFX Volume: %d%%" % int(GameState.sfx_volume)
-	scroll_speed_slider.value_changed.connect(func(v: float):
-		GameState.scroll_speed = v
-		scroll_speed_label.text = "Scroll Speed: %d px/s" % int(v)
-	)
-	music_vol_slider.value_changed.connect(func(v: float):
-		GameState.music_volume = v
-		music_vol_label.text = "Music Volume: %d%%" % int(v)
-		GameState.apply_audio_volume()
-	)
-	sfx_vol_slider.value_changed.connect(func(v: float):
-		GameState.sfx_volume = v
-		sfx_vol_label.text = "SFX Volume: %d%%" % int(v)
-		GameState.apply_audio_volume()
-	)
-	
 	btn_start.pressed.connect(func():
 		GameState.save_settings()
 		change_screen.emit("game")
 	)
 	%BtnEditor.pressed.connect(func(): change_screen.emit("editor"))
-	
-	dial.set_frequency(GameState.selected_freq, false)
 	
 	file_dialog.file_selected.connect(_on_audio_file_selected)
 	
@@ -96,7 +62,9 @@ func _select_first_station() -> void:
 func _select_station(freq: float, station_name: String) -> void:
 	GameState.selected_freq = freq
 	GameState.selected_station_name = station_name
-	dial.set_frequency(freq, true)
+	var top_bar := get_tree().current_scene.get_node_or_null("%TopBar")
+	if top_bar:
+		top_bar.set_frequency(freq, true)
 	_update_station_icons()
 	Conductor.play_tune_sfx()
 
@@ -174,7 +142,28 @@ func _update_diff_buttons() -> void:
 	for d in map.keys():
 		var btn: Button = map[d]
 		var selected: bool = d == GameState.selected_difficulty
-		_skin_button(btn, DIFF_DEPTH[d] if selected else DIFF_FLAT[d], DIFF_FLAT[d])
+		var col: Color = DIFF_COLORS[d] if selected else Color("#fbf8ef")
+		btn.add_theme_stylebox_override("normal", _sticker_box(col, 4 if selected else 2, 0 if not selected else 4))
+		btn.add_theme_stylebox_override("hover", _sticker_box(DIFF_COLORS[d].lightened(0.18), 3, 4))
+		btn.add_theme_stylebox_override("pressed", _sticker_box(DIFF_COLORS[d], 3, 0))
+		btn.add_theme_color_override("font_color", INK)
+		btn.add_theme_color_override("font_hover_color", INK)
+		btn.add_theme_color_override("font_pressed_color", INK)
+
+func _sticker_box(fill: Color, border_w: int = 3, shadow_px: int = 3) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = fill
+	sb.border_color = INK
+	sb.set_border_width_all(border_w)
+	sb.set_corner_radius_all(10)
+	sb.content_margin_left = 18
+	sb.content_margin_top = 10
+	sb.content_margin_right = 10
+	sb.content_margin_bottom = 10
+	sb.shadow_color = INK
+	sb.shadow_size = 0
+	sb.shadow_offset = Vector2(shadow_px, shadow_px)
+	return sb
 
 func _skin_button(btn: Button, raised: Texture2D, flat: Texture2D) -> void:
 	for state in ["normal", "hover"]:
@@ -236,6 +225,23 @@ func _populate_chart_cards() -> void:
 			btn.set_meta("freq", freq)
 			btn.add_theme_constant_override("icon_max_width", 20)
 			%Cards.add_child(btn)
+			var card_tints := [Color("#d9edf7"), Color("#fce8d5"), Color("#e2f0d9"), Color("#f7e4f0")]
+			var tint: Color = card_tints[idx % card_tints.size()]
+			btn.add_theme_stylebox_override("normal", _sticker_box(tint, 3, 3))
+			btn.add_theme_stylebox_override("hover", _sticker_box(tint.lightened(0.08), 3, 5))
+			btn.add_theme_stylebox_override("pressed", _sticker_box(Color("#f7dc6f"), 3, 0))
+			btn.add_theme_color_override("font_color", INK)
+			btn.add_theme_color_override("font_hover_color", INK)
+			btn.add_theme_color_override("font_pressed_color", INK)
+			btn.pivot_offset = Vector2(180, 28)
+			var base_rot := deg_to_rad(randf_range(-0.9, 0.9))
+			btn.rotation = base_rot
+			btn.mouse_entered.connect(func():
+				create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(btn, "rotation", 0, 0.14)
+			)
+			btn.mouse_exited.connect(func():
+				create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(btn, "rotation", base_rot, 0.14)
+			)
 			btn.pressed.connect(func():
 				_select_station(freq, str(chart.get("artist", "type-shit")))
 				GameState.selected_chart_path = str(chart.get("source_path", ""))
@@ -245,6 +251,14 @@ func _populate_chart_cards() -> void:
 				preview_player.stop()
 				_refresh_best_score()
 			)
+			var station_freqs: Array[float] = [93.7]
+			for c in %Cards.get_children():
+				if c is Button and c != card_upload:
+					station_freqs.append(float(c.get_meta("freq", 89.5)))
+			var top_bar := get_tree().current_scene.get_node_or_null("%TopBar")
+			if top_bar:
+				top_bar.dial.stations = station_freqs
+				top_bar.dial.queue_redraw()
 
 func _exit_tree() -> void:
 	preview_player.stop()
