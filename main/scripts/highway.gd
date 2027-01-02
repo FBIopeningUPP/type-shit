@@ -16,6 +16,12 @@ const KEYCAP_TEX := [
 	preload("res://assets/third_party/kenney/ui-pack/png/yellow/double/button_square_depth_flat.png"),
 	preload("res://assets/third_party/kenney/ui-pack/png/green/double/button_square_depth_flat.png"),
 ]
+const KEYCAP_FLAT_TEX := [
+	preload("res://assets/third_party/kenney/ui-pack/png/blue/double/button_square_flat.png"),
+	preload("res://assets/third_party/kenney/ui-pack/png/red/double/button_square_flat.png"),
+	preload("res://assets/third_party/kenney/ui-pack/png/yellow/double/button_square_flat.png"),
+	preload("res://assets/third_party/kenney/ui-pack/png/green/double/button_square_flat.png"),
+]
 const KEY_PROMPT_TEX := {
 	"DFJK": [
 		preload("res://assets/third_party/kenney/input-prompts/keyboard-and-mouse/double/keyboard_d_outline.png"),
@@ -36,7 +42,7 @@ const KEY_PROMPT_TEX := {
 		preload("res://assets/third_party/kenney/input-prompts/keyboard-and-mouse/double/keyboard_period_outline.png"),
 	],
 }
-const LANE_COLOR := [Color("#1c9fd7"), Color("#ee2747"), Color("#ffcc00"), Color("#16bb77")]
+const LANE_COLORS := [Color("#1c9fd7"), Color("#ee2747"), Color("#ffcc00"), Color("#16bb77")]
 const INK := Color(0.93, 0.95, 0.98, 1)
 const BURST_COLOR := {"marvelous": Color("#ffcc00"), "perfect": Color("#1c9fd7"), "great": Color("#16bb77"), "good": Color("#9aa3ba")}
 
@@ -135,7 +141,7 @@ func _draw() -> void:
 	for b in _bursts:
 		var t: float = b["age"] / 0.22
 		var cx: float = float(b["lane"]) * lane_width + lane_width * 0.5
-		var col: Color = b["Color"]
+		var col: Color = b["color"]
 		col.a = 1 - t
 		draw_arc(Vector2(cx, receptor_y),14 + t * 44, 0, TAU, 24, col, 4 * (1 - t))
 	if Conductor.is_playing and Conductor.song_position < 0:
@@ -146,14 +152,14 @@ func _draw() -> void:
 		for i in range(prompt_keys.size()):
 			draw_texture_rect(prompt_keys[i], Rect2(x0 + i * (key + gap), receptor_y * 0.26, key, key), false, INK)
 		draw_string(LABEL_FONT, Vector2(0, receptor_y * 0.42), str(int(ceil(-Conductor.song_position))), HORIZONTAL_ALIGNMENT_CENTER, size.x, 56, Color("#ffcc00"))
-		draw_rect(Rect2(Vector2.ZERO, size), Color("#3c4358"), false, 4)
+	draw_rect(Rect2(Vector2.ZERO, size), Color("#3c4358"), false, 4)
 
 func _draw_spectreum() -> void:
 	if not (Conductor._spectrum and Conductor.is_playing):
 		return 
 	var bar_w := size.x / 12
 	for b in range(12):
-		var mag := clampf(Conductor._spectrum.get_magnitude_for_frequency_range(40 + b * 320, 360 + b + 320).length() * 6, 0, 1)
+		var mag := clampf(Conductor._spectrum.get_magnitude_for_frequency_range(40 + b * 320, 360 + b * 320).length() * 6, 0, 1)
 		var bar_h := mag * 90
 		draw_rect(Rect2(b * bar_w + 4, size.y - bar_h, bar_w - 8, bar_h), Color(0.11, 0.62, 0.85, 0.22))
 

@@ -33,7 +33,7 @@ func _ready() -> void:
 	card_upload.add_theme_constant_override("icon_max_width", 20)
 	card_upload.pressed.connect(func():
 		_select_station(93.7, "Upload a song")
-		_open_web_file_icker() if OS.has_feature("web") else file_dialog.popup_centered(Vector2i(800, 500))
+		_open_web_file_picker() if OS.has_feature("web") else file_dialog.popup_centered(Vector2i(800, 500))
 	)
 	sensitivity_slider.value_changed.connect(_on_sensitivity_changed)
 	min_gap_slider.value_changed.connect(_on_min_gap_changed)
@@ -73,13 +73,13 @@ func _style_btn(btn: Button, n_tex: Texture2D, h_tex: Texture2D, p_tex: Texture2
 	btn.add_theme_color_override("font_hover_color", a_ink)
 	btn.add_theme_color_override("font_pressed_color", a_ink)
 
-func _tex_bos(tex: Texture2D, tm: float, tmb: float, pad_x: float, pad_t: float, pad_b: float) -> StyleBoxTexture:
+func _tex_box(tex: Texture2D, tm: float, tmb: float, pad_x: float, pad_t: float, pad_b: float) -> StyleBoxTexture:
 	var sb := StyleBoxTexture.new()
 	sb.texture = tex
 	sb.texture_margin_left = tm
 	sb.texture_margin_top = tm
 	sb.texture_margin_right = tm
-	sb.texture_margin_bottom = tm
+	sb.texture_margin_bottom = tmb
 	sb.content_margin_left = pad_x
 	sb.content_margin_top = pad_t
 	sb.content_margin_right = pad_x
@@ -100,7 +100,7 @@ func _update_diff_buttons() -> void:
 		var active_ink: Color = INK if d == "Normal" else Color.WHITE
 		_style_btn(map[d], DIFF_DEPTH[d] if sel else GREY_DEPTH_2X, DIFF_DEPTH[d], DIFF_FLAT[d], active_ink if sel else INK, active_ink, 20.0, 28.0, 20.0, 18.0, 16.0)
 
-func _on_senstivity_canged(val:float) -> void:
+func _on_sensitivity_changed(val: float) -> void:
 	GameState.sensitivity = val
 	sensitivity_label.text = "Sensitivity: %d%%" % int(val)
 
@@ -114,7 +114,7 @@ func _apply_stream(stream: AudioStream, title: String) -> void:
 	GameState.song_stream = stream
 	GameState.song_title = title
 	GameState.song_bpm = 120
-	card_upload.text = "93.7" + title
+	card_upload.text = "93.7 - " + title
 	_refresh_best_score()
 	preview_player.stream = stream
 	preview_player.play()

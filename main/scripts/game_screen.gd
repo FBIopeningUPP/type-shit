@@ -167,13 +167,13 @@ func _on_note_judged(judgement: String, lane: int, offset_ms: float = 0.0) -> vo
 func _on_hold_broken(_lane: int) -> void:
 	combo = 0
 	GameState.judgments["miss"] += 1
-	total_notes_judged == 1
+	total_notes_judged += 1
 	GameState.accuracy = (weighted_sum / total_notes_judged) * 100
 	Conductor.play_miss_sfx()
 	_update_hud()
 	_apply_signal(-6)
 
-func _show_judgements(text: String, color: Color) -> void:
+func _show_judgment(text: String, color: Color) -> void:
 	judgment_label.text = text
 	judgment_label.add_theme_color_override("font_color", color)
 	judgment_label.modulate.a = 1
@@ -218,7 +218,7 @@ func _on_beat(_beat_num: int) -> void:
 	if not Conductor.is_playing or Conductor.song_position < 0:
 		return
 	%StationFreqLabel.scale = Vector2(1.06, 1.06)
-	create_tween().tween_property($StationFreqLabel, "scale", Vector2.ONE, 0.15)
+	create_tween().tween_property(%StationFreqLabel, "scale", Vector2.ONE, 0.15)
 	
 func _resume_with_countdown() -> void:
 	if _resuming or not get_tree().paused:
