@@ -1,40 +1,105 @@
 [gd_scene format=3 uid="uid://b46ifqm2qdwo5"]
 
-[ext_resource type="Script" uid="uid://bktweaejaidc1" path="res://scripts/tune_screen.gd" id="2_tune"]
-[ext_resource type="Texture2D" path="res://assets/sprites/stickers/casette.png" id="4_cassette"]
-[ext_resource type="Texture2D" path="res://assets/third_party/kenney/input-prompts/keyboard-and-mouse/double/keyboard_d_outline.png" id="5_key_d"]
-[ext_resource type="Texture2D" path="res://assets/third_party/kenney/input-prompts/keyboard-and-mouse/double/keyboard_f_outline.png" id="6_key_f"]
-[ext_resource type="Texture2D" path="res://assets/third_party/kenney/input-prompts/keyboard-and-mouse/double/keyboard_j_outline.png" id="7_key_j"]
-[ext_resource type="Texture2D" path="res://assets/third_party/kenney/input-prompts/keyboard-and-mouse/double/keyboard_k_outline.png" id="8_key_k"]
-[ext_resource type="Texture2D" path="res://assets/third_party/kenney/ui-pack/png/extra/default/icon_play_light.png" id="9_play"]
-[ext_resource type="Texture2D" path="res://assets/third_party/kenney/ui-pack/png/red/default/button_rectangle_depth_flat.png" id="10_start"]
-[ext_resource type="Texture2D" path="res://assets/third_party/kenney/ui-pack/png/red/default/button_rectangle_flat.png" id="11_start_flat"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_cassette"]
-atlas = ExtResource("4_cassette")
-region = Rect2(183, 206, 581, 363)
+[ext_resource type="Script" uid="uid://bktweaejaidc1" path="res://scripts/tune_screen.gd" id="1_tune"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney/input-prompts/keyboard-and-mouse/double/keyboard_d_outline.png" id="2_key_d"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney/input-prompts/keyboard-and-mouse/double/keyboard_f_outline.png" id="3_key_f"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney/input-prompts/keyboard-and-mouse/double/keyboard_j_outline.png" id="4_key_j"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney/input-prompts/keyboard-and-mouse/double/keyboard_k_outline.png" id="5_key_k"]
+[ext_resource type="Texture2D" uid="uid://uy03ur05aqpn" path="res://assets/third_party/kenney/ui-pack/png/extra/default/icon_play_light.png" id="6_play"]
+[ext_resource type="Texture2D" uid="uid://ddgq7tm4ycsyx" path="res://assets/third_party/kenney/ui-pack/png/red/double/button_rectangle_depth_flat.png" id="7_red_depth"]
+[ext_resource type="Texture2D" uid="uid://c2c61jhp0tuxv" path="res://assets/third_party/kenney/ui-pack/png/red/double/button_rectangle_flat.png" id="8_red_flat"]
+[ext_resource type="Texture2D" uid="uid://c1vlh3vkqadwy" path="res://assets/third_party/kenney/ui-pack/png/green/double/button_rectangle_depth_flat.png" id="9_green_depth"]
+[ext_resource type="Texture2D" uid="uid://o012t4dyf7j" path="res://assets/third_party/kenney/ui-pack/png/green/double/button_rectangle_flat.png" id="10_green_flat"]
+[ext_resource type="Texture2D" uid="uid://djt2yavgcbvu3" path="res://assets/third_party/kenney/ui-pack/png/yellow/double/button_rectangle_depth_flat.png" id="11_yellow_depth"]
+[ext_resource type="Texture2D" uid="uid://b1setismincag" path="res://assets/third_party/kenney/ui-pack/png/yellow/double/button_rectangle_flat.png" id="12_yellow_flat"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_start_normal"]
-content_margin_left = 20.0
-content_margin_top = 10.0
-content_margin_right = 20.0
-content_margin_bottom = 16.0
-texture = ExtResource("10_start")
-texture_margin_left = 10.0
-texture_margin_top = 10.0
-texture_margin_right = 10.0
-texture_margin_bottom = 14.0
+content_margin_left = 24.0
+content_margin_top = 12.0
+content_margin_right = 24.0
+content_margin_bottom = 18.0
+texture = ExtResource("7_red_depth")
+texture_margin_left = 20.0
+texture_margin_top = 20.0
+texture_margin_right = 20.0
+texture_margin_bottom = 28.0
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_start_pressed"]
-content_margin_left = 20.0
+content_margin_left = 24.0
+content_margin_top = 16.0
+content_margin_right = 24.0
+content_margin_bottom = 14.0
+texture = ExtResource("8_red_flat")
+texture_margin_left = 20.0
+texture_margin_top = 20.0
+texture_margin_right = 20.0
+texture_margin_bottom = 20.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_green_normal"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 16.0
+texture = ExtResource("9_green_depth")
+texture_margin_left = 20.0
+texture_margin_top = 20.0
+texture_margin_right = 20.0
+texture_margin_bottom = 28.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_green_pressed"]
+content_margin_left = 18.0
 content_margin_top = 14.0
-content_margin_right = 20.0
+content_margin_right = 18.0
 content_margin_bottom = 12.0
-texture = ExtResource("11_start_flat")
-texture_margin_left = 10.0
-texture_margin_top = 10.0
-texture_margin_right = 10.0
-texture_margin_bottom = 10.0
+texture = ExtResource("10_green_flat")
+texture_margin_left = 20.0
+texture_margin_top = 20.0
+texture_margin_right = 20.0
+texture_margin_bottom = 20.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_yellow_normal"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 16.0
+texture = ExtResource("11_yellow_depth")
+texture_margin_left = 20.0
+texture_margin_top = 20.0
+texture_margin_right = 20.0
+texture_margin_bottom = 28.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_yellow_pressed"]
+content_margin_left = 18.0
+content_margin_top = 14.0
+content_margin_right = 18.0
+content_margin_bottom = 12.0
+texture = ExtResource("12_yellow_flat")
+texture_margin_left = 20.0
+texture_margin_top = 20.0
+texture_margin_right = 20.0
+texture_margin_bottom = 20.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_red_normal"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 16.0
+texture = ExtResource("7_red_depth")
+texture_margin_left = 20.0
+texture_margin_top = 20.0
+texture_margin_right = 20.0
+texture_margin_bottom = 28.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_red_pressed"]
+content_margin_left = 18.0
+content_margin_top = 14.0
+content_margin_right = 18.0
+content_margin_bottom = 12.0
+texture = ExtResource("8_red_flat")
+texture_margin_left = 20.0
+texture_margin_top = 20.0
+texture_margin_right = 20.0
+texture_margin_bottom = 20.0
 
 [node name="TuneScreen" type="Control" unique_id=60740665]
 layout_mode = 3
@@ -43,7 +108,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("2_tune")
+script = ExtResource("1_tune")
 
 [node name="MarginContainer" type="MarginContainer" parent="." unique_id=671809177]
 layout_mode = 1
@@ -52,32 +117,19 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 80
-theme_override_constants/margin_top = 28
-theme_override_constants/margin_right = 80
-theme_override_constants/margin_bottom = 32
+theme_override_constants/margin_left = 88
+theme_override_constants/margin_top = 40
+theme_override_constants/margin_right = 88
+theme_override_constants/margin_bottom = 40
 
 [node name="RootVBox" type="VBoxContainer" parent="MarginContainer" unique_id=141601881]
 layout_mode = 2
-theme_override_constants/separation = 18
-
-[node name="Header" type="HBoxContainer" parent="MarginContainer/RootVBox" unique_id=108266649]
-layout_mode = 2
-alignment = 1
-
-[node name="BestScoreLabel" type="Label" parent="MarginContainer/RootVBox/Header" unique_id=675008305]
-unique_name_in_owner = true
-layout_mode = 2
 size_flags_vertical = 4
-theme_override_colors/font_color = Color(0.10196078, 0.09411765, 0.08627451, 1)
-theme_override_font_sizes/font_size = 22
-text = "BEST: —"
-horizontal_alignment = 2
+theme_override_constants/separation = 24
 
 [node name="BodyHBox" type="HBoxContainer" parent="MarginContainer/RootVBox" unique_id=349061154]
 layout_mode = 2
-size_flags_vertical = 3
-theme_override_constants/separation = 36
+theme_override_constants/separation = 32
 
 [node name="StationsPanel" type="PanelContainer" parent="MarginContainer/RootVBox/BodyHBox"]
 layout_mode = 2
@@ -87,29 +139,39 @@ size_flags_stretch_ratio = 1.15
 
 [node name="StationsVBox" type="VBoxContainer" parent="MarginContainer/RootVBox/BodyHBox/StationsPanel"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 16
 
-[node name="StationsTitle" type="Label" parent="MarginContainer/RootVBox/BodyHBox/StationsPanel/StationsVBox"]
+[node name="Header" type="HBoxContainer" parent="MarginContainer/RootVBox/BodyHBox/StationsPanel/StationsVBox" unique_id=108266649]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.36078432, 0.3882353, 0.47843137, 1)
-theme_override_font_sizes/font_size = 15
-text = "STATIONS"
 
-[node name="HSeparator" type="HSeparator" parent="MarginContainer/RootVBox/BodyHBox/StationsPanel/StationsVBox"]
+[node name="StationsTitle" type="Label" parent="MarginContainer/RootVBox/BodyHBox/StationsPanel/StationsVBox/Header"]
 layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.62, 0.67, 0.78, 1)
+theme_override_font_sizes/font_size = 18
+text = "TRACKS"
+
+[node name="BestScoreLabel" type="Label" parent="MarginContainer/RootVBox/BodyHBox/StationsPanel/StationsVBox/Header" unique_id=675008305]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(1, 0.8, 0, 1)
+theme_override_font_sizes/font_size = 16
+text = "BEST: —"
+horizontal_alignment = 2
 
 [node name="Cards" type="VBoxContainer" parent="MarginContainer/RootVBox/BodyHBox/StationsPanel/StationsVBox" unique_id=1981073526]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 12
+theme_override_constants/separation = 14
 
 [node name="CardUpload" type="Button" parent="MarginContainer/RootVBox/BodyHBox/StationsPanel/StationsVBox/Cards" unique_id=1726855372]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 56)
+custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
-theme_override_font_sizes/font_size = 21
-text = "93.7 FM — Upload a Song"
+theme_override_font_sizes/font_size = 20
+text = "93.7 FM — Load Audio"
 
 [node name="SetupPanel" type="PanelContainer" parent="MarginContainer/RootVBox/BodyHBox" unique_id=551699174]
 custom_minimum_size = Vector2(680, 0)
@@ -118,20 +180,17 @@ size_flags_vertical = 3
 
 [node name="SetupVBox" type="VBoxContainer" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel" unique_id=7685648]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 18
 
 [node name="SetupTitle" type="Label" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.36078432, 0.3882353, 0.47843137, 1)
-theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.62, 0.67, 0.78, 1)
+theme_override_font_sizes/font_size = 18
 text = "SETUP"
-
-[node name="Sep1" type="HSeparator" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox"]
-layout_mode = 2
 
 [node name="SlidersGrid" type="VBoxContainer" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 12
 
 [node name="SensitivityLabel" type="Label" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox/SlidersGrid" unique_id=97485012]
 unique_name_in_owner = true
@@ -157,151 +216,139 @@ min_value = 40.0
 max_value = 400.0
 value = 120.0
 
-[node name="Sep2" type="HSeparator" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox"]
-layout_mode = 2
-
 [node name="DifficultyTitle" type="Label" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.36078432, 0.3882353, 0.47843137, 1)
-theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.62, 0.67, 0.78, 1)
+theme_override_font_sizes/font_size = 18
 text = "DIFFICULTY"
 
 [node name="DifficultyHBox" type="HBoxContainer" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox" unique_id=103193798]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 14
 
 [node name="BtnDiffEasy" type="Button" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox/DifficultyHBox" unique_id=1402705634]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 48)
+custom_minimum_size = Vector2(0, 58)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
 theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
 theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxTexture_green_normal")
+theme_override_styles/focus = SubResource("StyleBoxTexture_green_normal")
+theme_override_styles/hover = SubResource("StyleBoxTexture_green_normal")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_green_pressed")
 text = "Easy"
 
 [node name="BtnDiffNormal" type="Button" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox/DifficultyHBox" unique_id=567842733]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 48)
+custom_minimum_size = Vector2(0, 58)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.13333334, 0.14509805, 0.21176471, 1)
-theme_override_colors/font_focus_color = Color(0.13333334, 0.14509805, 0.21176471, 1)
-theme_override_colors/font_hover_color = Color(0.13333334, 0.14509805, 0.21176471, 1)
-theme_override_colors/font_pressed_color = Color(0.13333334, 0.14509805, 0.21176471, 1)
+theme_override_colors/font_color = Color(0.11, 0.125, 0.175, 1)
+theme_override_colors/font_focus_color = Color(0.11, 0.125, 0.175, 1)
+theme_override_colors/font_hover_color = Color(0.11, 0.125, 0.175, 1)
+theme_override_colors/font_pressed_color = Color(0.11, 0.125, 0.175, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxTexture_yellow_normal")
+theme_override_styles/focus = SubResource("StyleBoxTexture_yellow_normal")
+theme_override_styles/hover = SubResource("StyleBoxTexture_yellow_normal")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_yellow_pressed")
 text = "Normal"
 
 [node name="BtnDiffHard" type="Button" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox/DifficultyHBox" unique_id=1784651636]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 48)
+custom_minimum_size = Vector2(0, 58)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
 theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
 theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxTexture_red_normal")
+theme_override_styles/focus = SubResource("StyleBoxTexture_red_normal")
+theme_override_styles/hover = SubResource("StyleBoxTexture_red_normal")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_red_pressed")
 text = "Hard"
 
 [node name="ControlsRow" type="HBoxContainer" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 12
 
 [node name="ControlsTitle" type="Label" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox/ControlsRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.36078432, 0.3882353, 0.47843137, 1)
-theme_override_font_sizes/font_size = 15
-text = "CONTROLS"
+theme_override_colors/font_color = Color(0.62, 0.67, 0.78, 1)
+theme_override_font_sizes/font_size = 18
+text = "KEYS"
 
 [node name="KeyD" type="TextureRect" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox/ControlsRow"]
-custom_minimum_size = Vector2(38, 38)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 size_flags_vertical = 4
-modulate = Color(0.13333334, 0.14509805, 0.21176471, 1)
-texture = ExtResource("5_key_d")
+modulate = Color(0.92, 0.94, 0.98, 1)
+texture = ExtResource("2_key_d")
 expand_mode = 1
 stretch_mode = 5
 
 [node name="KeyF" type="TextureRect" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox/ControlsRow"]
-custom_minimum_size = Vector2(38, 38)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 size_flags_vertical = 4
-modulate = Color(0.13333334, 0.14509805, 0.21176471, 1)
-texture = ExtResource("6_key_f")
+modulate = Color(0.92, 0.94, 0.98, 1)
+texture = ExtResource("3_key_f")
 expand_mode = 1
 stretch_mode = 5
 
 [node name="KeyJ" type="TextureRect" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox/ControlsRow"]
-custom_minimum_size = Vector2(38, 38)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 size_flags_vertical = 4
-modulate = Color(0.13333334, 0.14509805, 0.21176471, 1)
-texture = ExtResource("7_key_j")
+modulate = Color(0.92, 0.94, 0.98, 1)
+texture = ExtResource("4_key_j")
 expand_mode = 1
 stretch_mode = 5
 
 [node name="KeyK" type="TextureRect" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox/ControlsRow"]
-custom_minimum_size = Vector2(38, 38)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 size_flags_vertical = 4
-modulate = Color(0.13333334, 0.14509805, 0.21176471, 1)
-texture = ExtResource("8_key_k")
+modulate = Color(0.92, 0.94, 0.98, 1)
+texture = ExtResource("5_key_k")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Spacer" type="Control" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox"]
-layout_mode = 2
-size_flags_vertical = 3
-
 [node name="ActionsRow" type="HBoxContainer" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 14
 
 [node name="BtnStart" type="Button" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox/ActionsRow" unique_id=813667225]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 60)
+custom_minimum_size = Vector2(0, 68)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
 theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
 theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_constants/icon_max_width = 22
-theme_override_font_sizes/font_size = 22
+theme_override_constants/icon_max_width = 24
+theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = SubResource("StyleBoxTexture_start_normal")
+theme_override_styles/focus = SubResource("StyleBoxTexture_start_normal")
 theme_override_styles/hover = SubResource("StyleBoxTexture_start_normal")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_start_pressed")
-text = "Start Broadcast"
-icon = ExtResource("9_play")
+text = "PLAY"
+icon = ExtResource("6_play")
 
 [node name="BtnEditor" type="Button" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/SetupVBox/ActionsRow" unique_id=1734939113]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(190, 60)
+custom_minimum_size = Vector2(210, 68)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
-text = "Chart Editor"
-
-[node name="StickerLayer" type="Control" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel"]
-layout_mode = 2
-mouse_filter = 2
-
-[node name="CassetteSticker" type="TextureRect" parent="MarginContainer/RootVBox/BodyHBox/SetupPanel/StickerLayer"]
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -148.0
-offset_top = -24.0
-offset_right = 4.0
-offset_bottom = 71.0
-grow_horizontal = 0
-rotation = -0.1
-pivot_offset = Vector2(76, 47.5)
-mouse_filter = 2
-texture = SubResource("AtlasTexture_cassette")
-expand_mode = 1
-stretch_mode = 5
+text = "EDITOR"
 
 [node name="AudioFileDialog" type="FileDialog" parent="." unique_id=1123022627]
 unique_name_in_owner = true

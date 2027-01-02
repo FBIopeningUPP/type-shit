@@ -1,40 +1,37 @@
 [gd_scene format=3 uid="uid://vu2bcrmxs3kk"]
 
 [ext_resource type="Script" uid="uid://b44rvb6t56jpd" path="res://scripts/dial.gd" id="1_dial"]
-[ext_resource type="FontFile" uid="uid://br8c5r17e18vo" path="res://assets/fonts/EBGaramond-Bold.ttf" id="2_bold"]
+[ext_resource type="FontFile" uid="uid://be7uo32g7e16m" path="res://assets/third_party/kenney/ui-pack/font/Kenney Future.ttf" id="2_font"]
 [ext_resource type="Script" uid="uid://byr844obkgb17" path="res://scripts/top_bar.gd" id="3_topbar"]
-[ext_resource type="Texture2D" path="res://assets/sprites/stickers/antenna.png" id="4_antenna"]
-[ext_resource type="Script" path="res://scripts/gear_icon.gd" id="5_gear"]
+[ext_resource type="Script" path="res://scripts/gear_icon.gd" id="4_gear"]
+[ext_resource type="Texture2D" uid="uid://bmcbkh0cstcjw" path="res://assets/third_party/kenney/ui-pack/png/grey/double/button_rectangle_depth_flat.png" id="5_bar"]
 [ext_resource type="Texture2D" path="res://assets/third_party/kenney/ui-pack/png/grey/double/button_square_depth_flat.png" id="6_sq_normal"]
-[ext_resource type="Texture2D" path="res://assets/third_party/kenney/ui-pack/png/yellow/double/button_square_depth_flat.png" id="7_sq_hover"]
-[ext_resource type="Texture2D" path="res://assets/third_party/kenney/ui-pack/png/yellow/double/button_square_flat.png" id="8_sq_pressed"]
+[ext_resource type="Texture2D" uid="uid://up33lp75nrd2" path="res://assets/third_party/kenney/ui-pack/png/blue/double/button_square_depth_flat.png" id="7_sq_hover"]
+[ext_resource type="Texture2D" uid="uid://wi13rxo0pmsn" path="res://assets/third_party/kenney/ui-pack/png/blue/double/button_square_flat.png" id="8_sq_pressed"]
 [ext_resource type="Texture2D" path="res://assets/third_party/kenney/ui-pack/png/red/double/button_rectangle_flat.png" id="9_badge"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_antenna"]
-atlas = ExtResource("4_antenna")
-region = Rect2(107, 12, 830, 993)
-
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_badge"]
-content_margin_left = 16.0
-content_margin_top = 6.0
-content_margin_right = 16.0
-content_margin_bottom = 6.0
+content_margin_left = 18.0
+content_margin_top = 8.0
+content_margin_right = 18.0
+content_margin_bottom = 8.0
 texture = ExtResource("9_badge")
-texture_margin_left = 14.0
-texture_margin_top = 14.0
-texture_margin_right = 14.0
-texture_margin_bottom = 14.0
+texture_margin_left = 16.0
+texture_margin_top = 16.0
+texture_margin_right = 16.0
+texture_margin_bottom = 16.0
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_antenna"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_topbar"]
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_topbar"]
 content_margin_left = 28.0
 content_margin_top = 10.0
 content_margin_right = 28.0
-content_margin_bottom = 12.0
-bg_color = Color(0.95686275, 0.9607843, 0.98039216, 1)
-border_width_bottom = 4
-border_color = Color(0.59607846, 0.6039216, 0.6862745, 1)
+content_margin_bottom = 16.0
+texture = ExtResource("5_bar")
+texture_margin_left = 20.0
+texture_margin_top = 20.0
+texture_margin_right = 20.0
+texture_margin_bottom = 28.0
+modulate_color = Color(0.18, 0.21, 0.28, 1)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_sq_normal"]
 content_margin_left = 10.0
@@ -45,7 +42,7 @@ texture = ExtResource("6_sq_normal")
 texture_margin_left = 20.0
 texture_margin_top = 20.0
 texture_margin_right = 20.0
-texture_margin_bottom = 26.0
+texture_margin_bottom = 28.0
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_sq_hover"]
 content_margin_left = 10.0
@@ -56,7 +53,7 @@ texture = ExtResource("7_sq_hover")
 texture_margin_left = 20.0
 texture_margin_top = 20.0
 texture_margin_right = 20.0
-texture_margin_bottom = 26.0
+texture_margin_bottom = 28.0
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_sq_pressed"]
 content_margin_left = 10.0
@@ -70,12 +67,12 @@ texture_margin_right = 20.0
 texture_margin_bottom = 20.0
 
 [node name="TopBar" type="PanelContainer" unique_id=1065217941]
-custom_minimum_size = Vector2(0, 84)
+custom_minimum_size = Vector2(0, 88)
 anchors_preset = 10
 anchor_right = 1.0
-offset_bottom = 84.0
+offset_bottom = 88.0
 grow_horizontal = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_topbar")
+theme_override_styles/panel = SubResource("StyleBoxTexture_topbar")
 script = ExtResource("3_topbar")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=618134312]
@@ -84,21 +81,10 @@ theme_override_constants/separation = 24
 
 [node name="TitleLabel" type="Label" parent="HBoxContainer" unique_id=1806932219]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("2_bold")
-theme_override_font_sizes/font_size = 32
+theme_override_colors/font_color = Color(0.96, 0.97, 0.99, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 28
 text = "type-shit"
-
-[node name="AntennaBadge" type="PanelContainer" parent="HBoxContainer"]
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_styles/panel = SubResource("StyleBoxEmpty_antenna")
-
-[node name="Antenna" type="TextureRect" parent="HBoxContainer/AntennaBadge"]
-custom_minimum_size = Vector2(44, 52)
-layout_mode = 2
-texture = SubResource("AtlasTexture_antenna")
-expand_mode = 1
-stretch_mode = 5
 
 [node name="StatusBadge" type="PanelContainer" parent="HBoxContainer" unique_id=2016881320]
 unique_name_in_owner = true
@@ -114,7 +100,7 @@ text = "ON AIR"
 
 [node name="Dial" type="Control" parent="HBoxContainer" unique_id=847847005]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 62)
+custom_minimum_size = Vector2(0, 58)
 layout_mode = 2
 size_flags_horizontal = 3
 script = ExtResource("1_dial")
@@ -122,8 +108,9 @@ script = ExtResource("1_dial")
 [node name="SignalLabel" type="Label" parent="HBoxContainer" unique_id=12448116]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
-text = "SIGNAL 98% · STEREO"
+theme_override_colors/font_color = Color(0.75, 0.8, 0.9, 1)
+theme_override_font_sizes/font_size = 17
+text = "SIGNAL 98%"
 
 [node name="BtnSettings" type="Button" parent="HBoxContainer" unique_id=23480789]
 unique_name_in_owner = true
@@ -143,11 +130,12 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -14.0
+offset_left = -13.0
 offset_top = -16.0
-offset_right = 14.0
-offset_bottom = 12.0
+offset_right = 13.0
+offset_bottom = 10.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("5_gear")
+script = ExtResource("4_gear")
+ink = Color(0.11, 0.125, 0.175, 1)

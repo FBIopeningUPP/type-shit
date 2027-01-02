@@ -11,11 +11,11 @@ const JUDGMENT_POINTS := {
 const DIFF_RANK := {"Easy": 0, "Normal": 1, "Hard": 2, "Expert": 3}
 
 const JUDGMENT_COLORS := {
-	"marvelous": Color("#c98a1e"),
-	"perfect": Color("#d9598c"),
-	"great": Color("#3f86d1"),
-	"good": Color("#2f9a70"),
-	"miss": Color("#d1433a"),
+	"marvelous": Color("#ffcc00"),
+	"perfect": Color("#1c9fd7"),
+	"great": Color("#16bb77"),
+	"good": Color("#b8c2d8"),
+	"miss": Color("#ee2747"),
 }
 
 const JUDGMENT_WEIGHT := {
@@ -26,10 +26,10 @@ const JUDGMENT_WEIGHT := {
 	"miss": 0,
 }
 
-const SIGNAL_BAR_COLORS := [
-	[Color("#ee2747"), Color("#871023")],
-	[Color("#ffcc00"), Color("#b48000")],
-	[Color("#16bb77"), Color("#046d41")],
+const SIGNAL_BAR_TEX := [
+	preload("res://assets/third_party/kenney/ui-pack/png/red/default/slide_horizontal_color_section.png"),
+	preload("res://assets/third_party/kenney/ui-pack/png/yellow/default/slide_horizontal_color_section.png"),
+	preload("res://assets/third_party/kenney/ui-pack/png/green/default/slide_horizontal_color_section.png"),
 ]
 
 signal change_screen(screen_name: String)
@@ -240,13 +240,12 @@ func _update_signal_skin() -> void:
 	if state == _bar_state:
 		return
 	_bar_state = state
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = SIGNAL_BAR_COLORS[state][0]
-	sb.border_color = SIGNAL_BAR_COLORS[state][1]
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(7)
-	sb.content_margin_top = 7.0
-	sb.content_margin_bottom = 7.0
+	var sb := StyleBoxTexture.new()
+	sb.texture = SIGNAL_BAR_TEX[state]
+	sb.texture_margin_left = 7.0
+	sb.texture_margin_right = 7.0
+	sb.content_margin_top = 8.0
+	sb.content_margin_bottom = 8.0
 	signal_bar.add_theme_stylebox_override("fill", sb)
 
 func _update_hud() -> void:

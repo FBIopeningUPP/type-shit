@@ -46,7 +46,7 @@ func _ready() -> void:
 	elif acc >= 80: grade = "B"
 	elif acc >= 70: grade = "C"
 
-	header_label.text = "%s · FM %.1f" % ["OFF AIR" if GameState.failed else "ON AIR", GameState.selected_freq]
+	header_label.text = "%s  FM %.1f" % ["OFF AIR" if GameState.failed else "ON AIR", GameState.selected_freq]
 	song_title.text = GameState.song_title
 
 	if GameState.failed:

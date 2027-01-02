@@ -92,9 +92,9 @@ theme_override_constants/separation = 8
 
 [node name="AudioTitle" type="Label" parent="MarginContainer/HBoxContainer/Left/VBoxContainer/AudioSection"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.36078432, 0.3882353, 0.47843137, 1)
+theme_override_colors/font_color = Color(0.62, 0.67, 0.78, 1)
 theme_override_font_sizes/font_size = 15
-text = "AUDIO & PLAYBACK"
+text = "AUDIO"
 
 [node name="BtnLoadAudio" type="Button" parent="MarginContainer/HBoxContainer/Left/VBoxContainer/AudioSection" unique_id=1663353924]
 unique_name_in_owner = true
@@ -125,7 +125,7 @@ icon = ExtResource("6_play")
 [node name="TimeLabel" type="Label" parent="MarginContainer/HBoxContainer/Left/VBoxContainer/AudioSection/PlayRow" unique_id=132189583]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.36078432, 0.3882353, 0.47843137, 1)
+theme_override_colors/font_color = Color(0.62, 0.67, 0.78, 1)
 theme_override_font_sizes/font_size = 17
 text = "0:00.00"
 horizontal_alignment = 2
@@ -155,7 +155,7 @@ theme_override_constants/separation = 6
 
 [node name="MetadataTitle" type="Label" parent="MarginContainer/HBoxContainer/Left/VBoxContainer/MetadataSection"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.36078432, 0.3882353, 0.47843137, 1)
+theme_override_colors/font_color = Color(0.62, 0.67, 0.78, 1)
 theme_override_font_sizes/font_size = 15
 text = "METADATA"
 
@@ -189,7 +189,7 @@ theme_override_constants/separation = 6
 
 [node name="TimingTitle" type="Label" parent="MarginContainer/HBoxContainer/Left/VBoxContainer/TimingSection"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.36078432, 0.3882353, 0.47843137, 1)
+theme_override_colors/font_color = Color(0.62, 0.67, 0.78, 1)
 theme_override_font_sizes/font_size = 15
 text = "TIMING"
 
@@ -283,6 +283,7 @@ theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
 theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
 theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
 theme_override_styles/normal = SubResource("StyleBoxTexture_save")
+theme_override_styles/focus = SubResource("StyleBoxTexture_save")
 theme_override_styles/hover = SubResource("StyleBoxTexture_save")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_save_pressed")
 text = "Save (Ctrl+S)"
@@ -302,6 +303,7 @@ theme_override_colors/font_hover_color = Color(0.13333334, 0.14509805, 0.2117647
 theme_override_colors/font_pressed_color = Color(0.13333334, 0.14509805, 0.21176471, 1)
 theme_override_constants/icon_max_width = 18
 theme_override_styles/normal = SubResource("StyleBoxTexture_test")
+theme_override_styles/focus = SubResource("StyleBoxTexture_test")
 theme_override_styles/hover = SubResource("StyleBoxTexture_test")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_test_pressed")
 text = "Test Play"

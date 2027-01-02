@@ -1,12 +1,22 @@
 extends Control
 
-const PLAY_ICON := preload("res://assets/third_party/kenney/ui-pack/png/extra/default/icon_play_dark.png")
-const INK := Color("#1a1816")
-const DIFF_COLORS := {
-	"Easy": Color("#8fd1a8"),
-	"Normal": Color("#f7dc6f"),
-	"Hard": Color("#f28b82")
+const PLAY_ICON_DARK := preload("res://assets/third_party/kenney/ui-pack/png/extra/default/icon_play_dark.png")
+const PLAY_ICON_LIGHT := preload("res://assets/third_party/kenney/ui-pack/png/extra/default/icon_play_light.png")
+const INK := Color("#222536")
+const GREY_DEPTH := preload("res://assets/third_party/kenney/ui-pack/png/grey/default/button_rectangle_depth_flat.png")
+const BLUE_DEPTH := preload("res://assets/third_party/kenney/ui-pack/png/blue/default/button_rectangle_depth_flat.png")
+const BLUE_FLAT := preload("res://assets/third_party/kenney/ui-pack/png/blue/default/button_rectangle_flat.png")
+const DIFF_DEPTH := {
+	"Easy": preload("res://assets/third_party/kenney/ui-pack/png/green/double/button_rectangle_depth_flat.png"),
+	"Normal": preload("res://assets/third_party/kenney/ui-pack/png/yellow/double/button_rectangle_depth_flat.png"),
+	"Hard": preload("res://assets/third_party/kenney/ui-pack/png/red/double/button_rectangle_depth_flat.png"),
 }
+const DIFF_FLAT := {
+	"Easy": preload("res://assets/third_party/kenney/ui-pack/png/green/double/button_rectangle_flat.png"),
+	"Normal": preload("res://assets/third_party/kenney/ui-pack/png/yellow/double/button_rectangle_flat.png"),
+	"Hard": preload("res://assets/third_party/kenney/ui-pack/png/red/double/button_rectangle_flat.png"),
+}
+const GREY_DEPTH_2X := preload("res://assets/third_party/kenney/ui-pack/png/grey/double/button_rectangle_depth_flat.png")
 
 signal change_screen(screen_name: String)
 
@@ -71,7 +81,18 @@ func _select_station(freq: float, station_name: String) -> void:
 func _update_station_icons() -> void:
 	for c in %Cards.get_children():
 		if c is Button:
-			c.icon = PLAY_ICON if is_equal_approx(float(c.get_meta("freq", -1.0)), GameState.selected_freq) else null
+			var selected := is_equal_approx(float(c.get_meta("freq", -1.0)), GameState.selected_freq)
+			c.icon = PLAY_ICON_LIGHT if selected else null
+			var normal_tex: Texture2D = BLUE_DEPTH if selected else GREY_DEPTH
+			var normal_ink: Color = Color.WHITE if selected else INK
+			c.add_theme_stylebox_override("normal", _texture_stylebox(normal_tex, 20.0, 10.0, 16.0, 14.0))
+			c.add_theme_stylebox_override("focus", _texture_stylebox(normal_tex, 20.0, 10.0, 16.0, 14.0))
+			c.add_theme_stylebox_override("hover", _texture_stylebox(BLUE_DEPTH, 20.0, 10.0, 16.0, 14.0))
+			c.add_theme_stylebox_override("pressed", _texture_stylebox(BLUE_FLAT, 20.0, 14.0, 12.0, 10.0))
+			c.add_theme_color_override("font_color", normal_ink)
+			c.add_theme_color_override("font_focus_color", normal_ink)
+			c.add_theme_color_override("font_hover_color", Color.WHITE)
+			c.add_theme_color_override("font_pressed_color", Color.WHITE)
 	
 func _on_sensitivity_changed(val: float) -> void:
 	GameState.sensitivity = val
@@ -142,27 +163,29 @@ func _update_diff_buttons() -> void:
 	for d in map.keys():
 		var btn: Button = map[d]
 		var selected: bool = d == GameState.selected_difficulty
-		var col: Color = DIFF_COLORS[d] if selected else Color("#fbf8ef")
-		btn.add_theme_stylebox_override("normal", _sticker_box(col, 4 if selected else 2, 0 if not selected else 4))
-		btn.add_theme_stylebox_override("hover", _sticker_box(DIFF_COLORS[d].lightened(0.18), 3, 4))
-		btn.add_theme_stylebox_override("pressed", _sticker_box(DIFF_COLORS[d], 3, 0))
-		btn.add_theme_color_override("font_color", INK)
-		btn.add_theme_color_override("font_hover_color", INK)
-		btn.add_theme_color_override("font_pressed_color", INK)
+		var normal_tex: Texture2D = DIFF_DEPTH[d] if selected else GREY_DEPTH_2X
+		var active_ink: Color = INK if d == "Normal" else Color.WHITE
+		var normal_ink: Color = active_ink if selected else INK
+		btn.add_theme_stylebox_override("normal", _texture_stylebox_2x(normal_tex, 18.0, 10.0, 16.0, 28.0))
+		btn.add_theme_stylebox_override("focus", _texture_stylebox_2x(normal_tex, 18.0, 10.0, 16.0, 28.0))
+		btn.add_theme_stylebox_override("hover", _texture_stylebox_2x(DIFF_DEPTH[d], 18.0, 10.0, 16.0, 28.0))
+		btn.add_theme_stylebox_override("pressed", _texture_stylebox_2x(DIFF_FLAT[d], 18.0, 14.0, 12.0, 20.0))
+		btn.add_theme_color_override("font_color", normal_ink)
+		btn.add_theme_color_override("font_focus_color", normal_ink)
+		btn.add_theme_color_override("font_hover_color", active_ink)
+		btn.add_theme_color_override("font_pressed_color", active_ink)
 
-func _sticker_box(fill: Color, border_w: int = 3, shadow_px: int = 3) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = fill
-	sb.border_color = INK
-	sb.set_border_width_all(border_w)
-	sb.set_corner_radius_all(10)
-	sb.content_margin_left = 18
-	sb.content_margin_top = 10
-	sb.content_margin_right = 10
-	sb.content_margin_bottom = 10
-	sb.shadow_color = INK
-	sb.shadow_size = 0
-	sb.shadow_offset = Vector2(shadow_px, shadow_px)
+func _texture_stylebox_2x(tex: Texture2D, ml: float, mt: float, mb: float, tmb: float = 20.0) -> StyleBoxTexture:
+	var sb := StyleBoxTexture.new()
+	sb.texture = tex
+	sb.texture_margin_left = 20.0
+	sb.texture_margin_top = 20.0
+	sb.texture_margin_right = 20.0
+	sb.texture_margin_bottom = tmb
+	sb.content_margin_left = ml
+	sb.content_margin_top = mt
+	sb.content_margin_right = ml
+	sb.content_margin_bottom = mb
 	return sb
 
 func _skin_button(btn: Button, raised: Texture2D, flat: Texture2D) -> void:
@@ -220,28 +243,11 @@ func _populate_chart_cards() -> void:
 			var btn := Button.new()
 			btn.text = "%.1f FM - %s (%d BPM)" % [freq, chart.get("title", file_name), int(chart.get("bpm", 120))]
 			btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			btn.custom_minimum_size = Vector2(0, 56)
-			btn.add_theme_font_size_override("font_size", 21)
+			btn.custom_minimum_size = Vector2(0, 64)
+			btn.add_theme_font_size_override("font_size", 22)
 			btn.set_meta("freq", freq)
-			btn.add_theme_constant_override("icon_max_width", 20)
+			btn.add_theme_constant_override("icon_max_width", 22)
 			%Cards.add_child(btn)
-			var card_tints := [Color("#d9edf7"), Color("#fce8d5"), Color("#e2f0d9"), Color("#f7e4f0")]
-			var tint: Color = card_tints[idx % card_tints.size()]
-			btn.add_theme_stylebox_override("normal", _sticker_box(tint, 3, 3))
-			btn.add_theme_stylebox_override("hover", _sticker_box(tint.lightened(0.08), 3, 5))
-			btn.add_theme_stylebox_override("pressed", _sticker_box(Color("#f7dc6f"), 3, 0))
-			btn.add_theme_color_override("font_color", INK)
-			btn.add_theme_color_override("font_hover_color", INK)
-			btn.add_theme_color_override("font_pressed_color", INK)
-			btn.pivot_offset = Vector2(180, 28)
-			var base_rot := deg_to_rad(randf_range(-0.9, 0.9))
-			btn.rotation = base_rot
-			btn.mouse_entered.connect(func():
-				create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(btn, "rotation", 0, 0.14)
-			)
-			btn.mouse_exited.connect(func():
-				create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(btn, "rotation", base_rot, 0.14)
-			)
 			btn.pressed.connect(func():
 				_select_station(freq, str(chart.get("artist", "type-shit")))
 				GameState.selected_chart_path = str(chart.get("source_path", ""))

@@ -1,10 +1,14 @@
 [gd_scene format=3 uid="uid://1otcscv2pa82"]
 
-[ext_resource type="FontFile" uid="uid://br8c5r17e18vo" path="res://assets/fonts/EBGaramond-Bold.ttf" id="1_bold"]
+[ext_resource type="FontFile" uid="uid://be7uo32g7e16m" path="res://assets/third_party/kenney/ui-pack/font/Kenney Future.ttf" id="1_bold"]
 [ext_resource type="Script" uid="uid://dgxr758wuc1xg" path="res://scripts/settings_modal.gd" id="2_settings"]
 [ext_resource type="Texture2D" path="res://assets/third_party/kenney/ui-pack/png/grey/default/icon_cross.png" id="3_cross"]
 [ext_resource type="Texture2D" path="res://assets/third_party/kenney/ui-pack/png/green/default/button_rectangle_depth_flat.png" id="4_green"]
 [ext_resource type="Texture2D" path="res://assets/third_party/kenney/ui-pack/png/green/default/button_rectangle_flat.png" id="4_green_flat"]
+[ext_resource type="Texture2D" uid="uid://bijx702m8j7m2" path="res://assets/third_party/kenney/ui-pack/png/grey/default/button_square_depth_flat.png" id="5_sq_grey"]
+[ext_resource type="Texture2D" uid="uid://cyck4x805ai2k" path="res://assets/third_party/kenney/ui-pack/png/red/default/button_square_depth_flat.png" id="6_sq_red"]
+[ext_resource type="Texture2D" uid="uid://6fwhqd10lecu" path="res://assets/third_party/kenney/ui-pack/png/red/default/button_square_flat.png" id="7_sq_red_flat"]
+[ext_resource type="Texture2D" uid="uid://cachrps4id7il" path="res://assets/third_party/kenney/ui-pack/png/grey/double/button_rectangle_flat.png" id="8_panel_flat"]
 [ext_resource type="Texture2D" path="res://assets/third_party/kenney/input-prompts/keyboard-and-mouse/double/keyboard_d_outline.png" id="k_d"]
 [ext_resource type="Texture2D" path="res://assets/third_party/kenney/input-prompts/keyboard-and-mouse/double/keyboard_f_outline.png" id="k_f"]
 [ext_resource type="Texture2D" path="res://assets/third_party/kenney/input-prompts/keyboard-and-mouse/double/keyboard_j_outline.png" id="k_j"]
@@ -21,32 +25,50 @@
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_backdrop"]
 bg_color = Color(0.03, 0.03, 0.05, 0.78)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_amber"]
-content_margin_left = 16.0
-content_margin_top = 10.0
-content_margin_right = 16.0
-content_margin_bottom = 10.0
-bg_color = Color(0.9607843, 0.61960787, 0.043137256, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_calbox"]
+content_margin_left = 20.0
+content_margin_top = 14.0
+content_margin_right = 20.0
+content_margin_bottom = 14.0
+texture = ExtResource("8_panel_flat")
+texture_margin_left = 16.0
+texture_margin_top = 16.0
+texture_margin_right = 16.0
+texture_margin_bottom = 16.0
+modulate_color = Color(0.14, 0.16, 0.22, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_calbox"]
-content_margin_left = 18.0
-content_margin_top = 12.0
-content_margin_right = 18.0
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_close_normal"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
 content_margin_bottom = 12.0
-bg_color = Color(0.9137255, 0.92156863, 0.9490196, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.59607846, 0.6039216, 0.6862745, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
+texture = ExtResource("5_sq_grey")
+texture_margin_left = 10.0
+texture_margin_top = 10.0
+texture_margin_right = 10.0
+texture_margin_bottom = 14.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_close_hover"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 12.0
+texture = ExtResource("6_sq_red")
+texture_margin_left = 10.0
+texture_margin_top = 10.0
+texture_margin_right = 10.0
+texture_margin_bottom = 14.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_close_pressed"]
+content_margin_left = 8.0
+content_margin_top = 12.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+texture = ExtResource("7_sq_red_flat")
+texture_margin_left = 10.0
+texture_margin_top = 10.0
+texture_margin_right = 10.0
+texture_margin_bottom = 10.0
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_apply_green"]
 content_margin_left = 18.0
@@ -104,12 +126,16 @@ text = "Settings"
 
 [node name="BtnClose" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer/Header" unique_id=589365253]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(44, 44)
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 focus_mode = 0
 theme_override_colors/icon_normal_color = Color(0.13333334, 0.14509805, 0.21176471, 1)
 theme_override_colors/icon_hover_color = Color(1, 1, 1, 1)
-theme_override_constants/icon_max_width = 16
+theme_override_colors/icon_pressed_color = Color(1, 1, 1, 1)
+theme_override_constants/icon_max_width = 18
+theme_override_styles/normal = SubResource("StyleBoxTexture_close_normal")
+theme_override_styles/hover = SubResource("StyleBoxTexture_close_hover")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_close_pressed")
 icon = ExtResource("3_cross")
 icon_alignment = 1
 
@@ -192,7 +218,7 @@ theme_override_constants/separation = 12
 [node name="Label" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/KeybindRow" unique_id=744151786]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.36078432, 0.3882353, 0.47843137, 1)
+theme_override_colors/font_color = Color(0.62, 0.67, 0.78, 1)
 theme_override_font_sizes/font_size = 15
 text = "KEYBIND PRESET"
 
@@ -366,7 +392,7 @@ stretch_mode = 5
 
 [node name="CalibrationBox" type="PanelContainer" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=865116291]
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_calbox")
+theme_override_styles/panel = SubResource("StyleBoxTexture_calbox")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer/CalibrationBox" unique_id=701675148]
 layout_mode = 2
@@ -411,6 +437,7 @@ theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
 theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
 theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
 theme_override_styles/normal = SubResource("StyleBoxTexture_apply_green")
+theme_override_styles/focus = SubResource("StyleBoxTexture_apply_green")
 theme_override_styles/hover = SubResource("StyleBoxTexture_apply_green")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_apply_green_pressed")
 text = "APPLY & CLOSE"

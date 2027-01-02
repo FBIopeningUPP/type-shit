@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://dkyrhb8ydxcr2" path="res://scenes/gameplay/highway.tscn" id="1_highway"]
 [ext_resource type="Script" uid="uid://bxkvb0kpfqde0" path="res://scripts/game_screen.gd" id="2_game"]
-[ext_resource type="FontFile" uid="uid://br8c5r17e18vo" path="res://assets/fonts/EBGaramond-Bold.ttf" id="3_bold"]
+[ext_resource type="FontFile" uid="uid://be7uo32g7e16m" path="res://assets/third_party/kenney/ui-pack/font/Kenney Future.ttf" id="3_bold"]
 [ext_resource type="Texture2D" path="res://assets/third_party/kenney/input-prompts/keyboard-and-mouse/double/keyboard_escape_outline.png" id="4_esc"]
 [ext_resource type="Texture2D" path="res://assets/third_party/kenney/input-prompts/keyboard-and-mouse/double/keyboard_r_outline.png" id="5_key_r"]
 [ext_resource type="Texture2D" path="res://assets/third_party/kenney/ui-pack/png/extra/double/icon_play_light.png" id="6_play"]
@@ -131,12 +131,15 @@ text = "FM 93.7"
 [node name="StationNameLabel" type="Label" parent="MarginContainer/Columns/LeftPanel/VBoxContainer/StationInfo" unique_id=88373175]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Night Shift Pirate Signal"
+theme_override_colors/font_color = Color(0.62, 0.67, 0.78, 1)
+theme_override_font_sizes/font_size = 16
+text = "FM STATION"
 
 [node name="SongTitleLabel" type="Label" parent="MarginContainer/Columns/LeftPanel/VBoxContainer/StationInfo" unique_id=2010141339]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_bold")
+theme_override_font_sizes/font_size = 20
 text = "Demo Track"
 
 [node name="HSeparator" type="HSeparator" parent="MarginContainer/Columns/LeftPanel/VBoxContainer"]
@@ -144,11 +147,11 @@ layout_mode = 2
 
 [node name="Meters" type="VBoxContainer" parent="MarginContainer/Columns/LeftPanel/VBoxContainer"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 10
 
 [node name="ProgressTitle" type="Label" parent="MarginContainer/Columns/LeftPanel/VBoxContainer/Meters"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.36078432, 0.3882353, 0.47843137, 1)
+theme_override_colors/font_color = Color(0.62, 0.67, 0.78, 1)
 theme_override_font_sizes/font_size = 15
 text = "PROGRESS"
 
@@ -161,14 +164,14 @@ show_percentage = false
 [node name="TimeLabel" type="Label" parent="MarginContainer/Columns/LeftPanel/VBoxContainer/Meters" unique_id=369150415]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.36078432, 0.3882353, 0.47843137, 1)
-theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.62, 0.67, 0.78, 1)
+theme_override_font_sizes/font_size = 16
 text = "0:00 / 0:00"
 horizontal_alignment = 2
 
 [node name="SignalTitle" type="Label" parent="MarginContainer/Columns/LeftPanel/VBoxContainer/Meters"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.36078432, 0.3882353, 0.47843137, 1)
+theme_override_colors/font_color = Color(0.62, 0.67, 0.78, 1)
 theme_override_font_sizes/font_size = 15
 text = "SIGNAL"
 
@@ -229,9 +232,9 @@ theme_override_constants/separation = 12
 
 [node name="ScoreTitle" type="Label" parent="MarginContainer/Columns/RightPanel/VBoxContainer"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.36078432, 0.3882353, 0.47843137, 1)
+theme_override_colors/font_color = Color(0.62, 0.67, 0.78, 1)
 theme_override_font_sizes/font_size = 15
-text = "LIVE STATS"
+text = "STATS"
 
 [node name="HSeparator" type="HSeparator" parent="MarginContainer/Columns/RightPanel/VBoxContainer"]
 layout_mode = 2
@@ -240,10 +243,15 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_bold")
-theme_override_font_sizes/font_size = 32
-text = "SCORE: 0
-COMBO: 0
-ACC: 100.00%"
+theme_override_font_sizes/font_size = 28
+text = "SCORE
+0
+
+COMBO
+0
+
+ACCURACY
+100.00%"
 
 [node name="HintsRow" type="HBoxContainer" parent="MarginContainer/Columns/RightPanel/VBoxContainer"]
 layout_mode = 2
@@ -254,7 +262,7 @@ alignment = 1
 custom_minimum_size = Vector2(36, 36)
 layout_mode = 2
 size_flags_vertical = 4
-modulate = Color(0.13333334, 0.14509805, 0.21176471, 1)
+modulate = Color(0.92, 0.94, 0.98, 1)
 texture = ExtResource("4_esc")
 expand_mode = 1
 stretch_mode = 5
@@ -262,15 +270,15 @@ stretch_mode = 5
 [node name="PauseHint" type="Label" parent="MarginContainer/Columns/RightPanel/VBoxContainer/HintsRow"]
 layout_mode = 2
 size_flags_vertical = 4
-theme_override_colors/font_color = Color(0.36078432, 0.3882353, 0.47843137, 1)
-theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.62, 0.67, 0.78, 1)
+theme_override_font_sizes/font_size = 15
 text = "PAUSE"
 
 [node name="KeyR" type="TextureRect" parent="MarginContainer/Columns/RightPanel/VBoxContainer/HintsRow"]
 custom_minimum_size = Vector2(36, 36)
 layout_mode = 2
 size_flags_vertical = 4
-modulate = Color(0.13333334, 0.14509805, 0.21176471, 1)
+modulate = Color(0.92, 0.94, 0.98, 1)
 texture = ExtResource("5_key_r")
 expand_mode = 1
 stretch_mode = 5
@@ -278,8 +286,8 @@ stretch_mode = 5
 [node name="RetryHint" type="Label" parent="MarginContainer/Columns/RightPanel/VBoxContainer/HintsRow"]
 layout_mode = 2
 size_flags_vertical = 4
-theme_override_colors/font_color = Color(0.36078432, 0.3882353, 0.47843137, 1)
-theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.62, 0.67, 0.78, 1)
+theme_override_font_sizes/font_size = 15
 text = "RETRY"
 
 [node name="PauseOverlay" type="PanelContainer" parent="." unique_id=799002885]
@@ -322,6 +330,7 @@ theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
 theme_override_constants/icon_max_width = 20
 theme_override_font_sizes/font_size = 22
 theme_override_styles/normal = SubResource("StyleBoxTexture_pause_green")
+theme_override_styles/focus = SubResource("StyleBoxTexture_pause_green")
 theme_override_styles/hover = SubResource("StyleBoxTexture_pause_green")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_pause_green_pressed")
 text = "Resume"
@@ -338,6 +347,7 @@ theme_override_colors/font_pressed_color = Color(0.13333334, 0.14509805, 0.21176
 theme_override_constants/icon_max_width = 20
 theme_override_font_sizes/font_size = 22
 theme_override_styles/normal = SubResource("StyleBoxTexture_pause_yellow")
+theme_override_styles/focus = SubResource("StyleBoxTexture_pause_yellow")
 theme_override_styles/hover = SubResource("StyleBoxTexture_pause_yellow")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_pause_yellow_pressed")
 text = "Retry"
@@ -353,6 +363,7 @@ theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
 theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 22
 theme_override_styles/normal = SubResource("StyleBoxTexture_pause_red")
+theme_override_styles/focus = SubResource("StyleBoxTexture_pause_red")
 theme_override_styles/hover = SubResource("StyleBoxTexture_pause_red")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_pause_red_pressed")
 text = "Quit"
